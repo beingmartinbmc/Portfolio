@@ -3,9 +3,9 @@ import { Injectable, signal } from '@angular/core';
 const STORAGE_KEY = 'portfolio_play_mode';
 
 /**
- * The portfolio reads as a professional site by default. Play mode is an opt-in layer that
- * turns on the game UI (XP bar, toasts, level-ups, mini-map, cursor trail, sounds) and swaps
- * `.pro-only` labels for their `.play-only` counterparts via the `play-mode` class on <html>.
+ * First visits start in play mode. The header toggle persists a quieter view that
+ * turns off the game UI (XP bar, toasts, level-ups, mini-map, cursor trail, sounds) and switches
+ * `.play-only` labels to their `.pro-only` counterparts via the `play-mode` class on <html>.
  */
 @Injectable({ providedIn: 'root' })
 export class PlayModeService {
@@ -27,7 +27,7 @@ export class PlayModeService {
 }
 
 function readStored(): boolean {
-  try { return localStorage.getItem(STORAGE_KEY) === 'true'; } catch { return false; }
+  try { return localStorage.getItem(STORAGE_KEY) !== 'false'; } catch { return true; }
 }
 
 function applyClass(on: boolean): void {

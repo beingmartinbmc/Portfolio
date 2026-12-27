@@ -33,6 +33,7 @@ export class SkillsComponent implements OnInit {
   constellations: Constellation[] = [];
 
   systemMode = false;
+  selectedCategory = 0;
 
   readonly systemModeLabels: Record<string, string> = {
     'Kafka': 'Event Bus',

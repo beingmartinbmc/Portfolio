@@ -13,28 +13,29 @@ describe('PlayModeService', () => {
     document.documentElement.classList.remove('play-mode');
   });
 
-  it('defaults to the professional view', () => {
+  it('starts new visitors in play mode', () => {
     localStorage.removeItem('portfolio_play_mode');
     const service = create();
-    expect(service.enabled()).toBeFalse();
-    expect(document.documentElement.classList).not.toContain('play-mode');
+    expect(service.enabled()).toBeTrue();
+    expect(document.documentElement.classList).toContain('play-mode');
   });
 
   it('toggles the html class and persists the choice', () => {
     const service = create();
+    service.set(true);
     service.toggle();
-    expect(service.enabled()).toBeTrue();
-    expect(document.documentElement.classList).toContain('play-mode');
-    expect(localStorage.getItem('portfolio_play_mode')).toBe('true');
-    expect(create().enabled()).toBeTrue();
+    expect(service.enabled()).toBeFalse();
+    expect(document.documentElement.classList).not.toContain('play-mode');
+    expect(localStorage.getItem('portfolio_play_mode')).toBe('false');
+    expect(create().enabled()).toBeFalse();
   });
 
   it('still works when storage is blocked', () => {
     spyOn(Storage.prototype, 'getItem').and.throwError('blocked');
     spyOn(Storage.prototype, 'setItem').and.throwError('blocked');
     const service = create();
-    expect(service.enabled()).toBeFalse();
-    expect(() => service.toggle()).not.toThrow();
     expect(service.enabled()).toBeTrue();
+    expect(() => service.toggle()).not.toThrow();
+    expect(service.enabled()).toBeFalse();
   });
 });

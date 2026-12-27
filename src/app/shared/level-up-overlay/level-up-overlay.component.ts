@@ -31,26 +31,22 @@ import { Subscription } from 'rxjs';
   styles: [`
     .levelup-overlay {
       position: fixed;
-      inset: 0;
+      bottom: 1.25rem;
+      left: 1.25rem;
       z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       pointer-events: none;
-      animation: overlayFade 2.5s ease forwards;
     }
-
-    @keyframes overlayFade {
-      0% { background: rgba(9, 9, 26, 0); }
-      15% { background: rgba(9, 9, 26, 0.4); }
-      85% { background: rgba(9, 9, 26, 0.4); }
-      100% { background: rgba(9, 9, 26, 0); }
-    }
-
     .levelup-card {
-      position: relative;
-      text-align: center;
-      animation: cardPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0 .65rem;
+      background: #171837;
+      border: 2px solid #7a74b0;
+      border-radius: .75rem;
+      padding: .7rem 1.2rem;
+      box-shadow: 0 5px #070726;
+      animation: cardPop .35s ease-out;
     }
 
     @keyframes cardPop {
@@ -60,7 +56,8 @@ import { Subscription } from 'rxjs';
     }
 
     .levelup-icon {
-      font-size: 3.5rem;
+      font-size: 2rem;
+      grid-row: span 2;
       animation: iconSpin 0.8s ease;
     }
 
@@ -70,29 +67,29 @@ import { Subscription } from 'rxjs';
     }
 
     .levelup-label {
-      font-family: var(--font-pixel);
-      font-size: 1.4rem;
+      font: 400 1.6rem/1 var(--arcade);
+      grid-column: span 2;
       color: #fbbf24;
-      text-shadow: 0 0 20px rgba(251, 191, 36, 0.8), 3px 3px 0 #d97706;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.8), 0 2px #9f4115;
       letter-spacing: 0.1em;
-      margin: 0.5rem 0;
+      margin: 0;
       animation: labelGlow 1s ease-in-out infinite alternate;
     }
 
     @keyframes labelGlow {
-      from { text-shadow: 0 0 20px rgba(251, 191, 36, 0.8), 3px 3px 0 #d97706; }
-      to { text-shadow: 0 0 32px rgba(251, 191, 36, 1), 3px 3px 0 #d97706; }
+      from { text-shadow: 0 0 20px rgba(251, 191, 36, 0.8), 0 2px #9f4115; }
+      to { text-shadow: 0 0 32px rgba(251, 191, 36, 1), 0 2px #9f4115; }
     }
 
     .levelup-level {
       font-family: var(--font-pixel);
       font-size: 0.8rem;
       color: #22c55e;
-      margin-bottom: 0.25rem;
+      font-weight: bold;
     }
 
     .levelup-title {
-      font-size: 1.1rem;
+      font-size: .9rem;
       font-weight: 700;
       color: #f8fafc;
     }
@@ -131,6 +128,7 @@ export class LevelUpOverlayComponent implements OnInit, OnDestroy {
   title = '';
   stars = Array.from({ length: 8 }, (_, i) => i);
   private sub!: Subscription;
+  private hideTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private scrollXp: ScrollXpService, private audio: AudioService, private cdr: ChangeDetectorRef) {}
 
@@ -141,11 +139,13 @@ export class LevelUpOverlayComponent implements OnInit, OnDestroy {
       this.show = true;
       this.audio.play('levelUp');
       this.cdr.markForCheck();
-      setTimeout(() => { this.show = false; this.cdr.markForCheck(); }, 2500);
+      clearTimeout(this.hideTimer);
+      this.hideTimer = setTimeout(() => { this.show = false; this.cdr.markForCheck(); }, 2500);
     });
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.hideTimer);
     this.sub?.unsubscribe();
   }
 }

@@ -1,64 +1,70 @@
 @use 'shared' as *;
 
-:host { display: block; }
-
-/* ══════════════════════════════════════════════════════
-   SECTION SHELL
-══════════════════════════════════════════════════════ */
-.apple-section {
-  padding: clamp(4rem, 8vw, 7rem) 0;
-  background: var(--bg-primary);
+.apple-section { background: #0e1029; }
+.companies { display: flex; gap: .85rem; }
+.company, .role-detail, .role-tabs button {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+.company {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 1rem;
+  padding: 1.2rem;
+  font-weight: 700;
+  font-size: 1.12rem;
+  &:hover { border-color: #99896a; }
+  img { object-fit: contain; border-radius: .55rem; height: 42px; }
+  small { display: block; color: var(--muted); font-weight: 450; font-size: .82rem; }
+}
+.company[aria-expanded=true], .role-tabs button[aria-pressed=true] {
+  background: var(--wash);
+  border-color: #ecb238;
+}
+.role-detail {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1rem;
+  h3 { font-size: clamp(1.35rem, 2.2vw, 1.9rem); }
+  .period { margin: .5rem 0 1.5rem; font-size: .95rem; }
+  ul { padding-left: 1.3rem; margin: 1rem 0 1.5rem; }
+  li { margin-top: .4rem; padding-left: .3rem; }
+  li::marker { color: #c88300; }
+}
+.role-tabs {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  button { font-weight: 600; font-size: .9rem; padding: .6rem 1rem; border-radius: .6rem; }
+}
+@media (max-width: 1080px) {
+  .companies { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .company { gap: .5rem; padding: .8rem; }
+}
+@media (max-width: 580px) {
+  .company { flex-direction: column; font-size: 1rem; text-align: center; padding: .65rem .25rem; }
+  .company small { font-size: .72rem; }
+  .company img { width: 32px; height: 32px; }
 }
 
-.section-header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
-}
-
-.section-title {
-  font-size: clamp(2.6rem, 5.5vw, 4rem);
-  font-weight: 800;
-  background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 35%, #f59e0b 60%, #ef4444 85%, #fde68a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.04em;
-  margin-bottom: 0.5rem;
-}
-
-.section-subtitle {
-  font-size: 0.88rem;
-  color: var(--text-tertiary);
-}
-
-.xp-total {
-  font-family: var(--font-pixel);
-  font-size: 0.72rem;
-  color: var(--primary-color);
-  text-shadow: 0 0 6px gold(0.35);
-}
-
-/* ══════════════════════════════════════════════════════
-   WORLD MAP — TIMELINE
-══════════════════════════════════════════════════════ */
 .world-map {
   position: relative;
-  overflow: visible;
+  overflow-x: auto;
+  background: linear-gradient(#08072040, #08072066), url("../../../assets/images/valley.webp") center bottom / cover;
+  border-radius: 1rem;
 }
 
 .map-track {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   gap: 0;
-  padding: 7rem 2rem 3rem;
+  padding: 4.2rem 1rem 6rem;
 }
 
 /* ── Ground layer ───────────────────────────────────── */
@@ -215,8 +221,9 @@
   align-items: center;
   gap: 0.6rem;
   flex: 1;
-  max-width: 14rem;
-  padding: 0 1.5rem;
+  max-width: 15rem;
+  min-width: 0;
+  padding: 0 .25rem;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -260,13 +267,13 @@
 .flag-banner {
   position: absolute;
   top: 0;
-  right: calc(50% + 3px);
+  transform: translateY(-100%);
   white-space: nowrap;
   padding: 0.22rem 0.55rem;
   border-radius: 4px 0 0 4px;
   border: 1px solid gold(0.22);
   background: gold(0.08);
-  opacity: 0.65;
+  opacity: 1;
   transition: opacity 200ms ease, background 200ms ease;
 }
 
@@ -284,7 +291,7 @@
 
 .flag-year {
   font-family: var(--font-pixel);
-  font-size: 0.5rem;
+  font-size: .72rem;
   letter-spacing: 0.06em;
   color: #fde68a;
 }
@@ -572,7 +579,7 @@
 
 .coin-count {
   font-family: var(--font-pixel);
-  font-size: 0.48rem;
+  font-size: .67rem;
   color: var(--primary-color);
   text-shadow: 0 0 6px gold(0.30);
 }
@@ -581,6 +588,7 @@
 .end-star {
   font-size: 1.6rem;
   margin-left: 1rem;
+  align-self: center;
   animation: starSpin 3s linear infinite;
   filter: drop-shadow(0 0 8px gold(0.5));
 }
@@ -593,241 +601,15 @@
   100% { transform: rotate(0deg) scale(1); }
 }
 
-/* ══════════════════════════════════════════════════════
-   QUEST LOG — DETAIL PANEL
-══════════════════════════════════════════════════════ */
-.quest-log {
-  margin-top: 2.5rem;
-  border-radius: 1.25rem;
-  border: 1px solid gold(0.14);
-  background: linear-gradient(180deg, rgba(19, 19, 46, 0.98), rgba(13, 13, 34, 0.98));
-  overflow: hidden;
-  animation: panelSlideUp 0.35s ease-out;
-}
 
-@keyframes panelSlideUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.quest-log-header {
-  padding: 1.4rem 1.5rem;
-  border-bottom: 1px solid gold(0.10);
-  background: gold(0.03);
-}
-
-.ql-title-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.ql-logo {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.65rem;
-  object-fit: contain;
-  background: white(0.9);
-  padding: 0.3rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.ql-company {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.ql-period {
-  font-family: var(--font-pixel);
-  font-size: 0.5rem;
-  color: var(--primary-color);
-  letter-spacing: 0.08em;
-  margin-top: 0.2rem;
-}
-
-/* ── Role tabs ──────────────────────────────────────── */
-.role-tabs {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.role-tab {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.5rem;
-  border: 1px solid gold(0.12);
-  background: white(0.02);
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: all 200ms ease;
-
-  &:hover {
-    border-color: gold(0.30);
-    background: gold(0.05);
-  }
-
-  &.active {
-    border-color: gold(0.50);
-    background: gold(0.10);
-    color: var(--primary-color);
-  }
-}
-
-.role-tab-period {
-  font-family: var(--font-pixel);
-  font-size: 0.42rem;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-}
-
-.role-tab.active .role-tab-period {
-  color: gold(0.65);
-}
-
-/* ── Quest log body ─────────────────────────────────── */
-.quest-log-body {
-  padding: 1.5rem;
-  display: grid;
-  gap: 1.25rem;
-}
-
-.ql-role-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.ql-role-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.ql-location {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.ql-description {
-  color: var(--text-secondary);
-  line-height: 1.7;
-  font-size: 0.92rem;
-  margin: 0;
-}
-
-.ql-section {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.ql-section-label {
-  font-family: var(--font-pixel);
-  font-size: 0.48rem;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
-}
-
-.ql-tech-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.ql-tech {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid gold(0.18);
-  background: gold(0.06);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.ql-achievements {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.5rem;
-
-  li {
-    position: relative;
-    padding-left: 1.4rem;
-    font-size: 0.88rem;
-    color: var(--text-secondary);
-    line-height: 1.55;
-
-    &::before {
-      content: '▸';
-      position: absolute;
-      left: 0;
-      color: #fbbf24;
-      font-weight: bold;
-    }
-  }
-}
-
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE
-══════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .map-track {
-    padding: 6rem 1rem 2.5rem;
-  }
-
-  .map-stop {
-    padding: 0 0.75rem;
-  }
-
-  .stop-block {
-    width: 4.5rem;
-    height: 4.5rem;
-  }
-
-  .stop-name {
-    font-size: 0.75rem;
-  }
-
-  .quest-log-header,
-  .quest-log-body {
-    padding: 1.15rem;
-  }
-
-  .ql-role-banner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 480px) {
-  .map-track {
-    padding: 5.5rem 0.75rem 2.5rem;
-  }
-
-  .map-stop {
-    padding: 0 0.5rem;
-  }
-
-  .stop-block {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .stop-name {
-    font-size: 0.7rem;
-  }
+.flag-short, .short-name { display: none; }
+@media (max-width: 980px) {
+  .flag-year, .stop-name, .end-star { display: none; }
+  .flag-short { display: block; color: #ffe090; font: 400 1.2rem/1 var(--arcade); }
+  .short-name { display: block; font-size: clamp(.68rem, 2.8vw, .9rem); font-weight: 650; }
+  .map-track { padding: 3.3rem .25rem 5.8rem; }
+  .map-stop { padding: 0; }
+  .stop-block { width: min(16vw, 4.5rem); height: min(16vw, 4.5rem); padding: .35rem; border-radius: .6rem; }
+  .coin-count { font-size: .6rem; }
+  .flag-pole::before { height: 1.7rem; }
 }

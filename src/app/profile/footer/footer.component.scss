@@ -62,7 +62,7 @@
 
 .game-tag {
   font-family: var(--font-pixel);
-  font-size: 0.38rem;
+  font-size: .75rem;
   letter-spacing: 0.12em;
   color: var(--primary-color);
   text-shadow: 0 0 6px gold(0.30);
@@ -72,6 +72,7 @@
 /* ── Document and contact links ─────────────────────── */
 .footer-links {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.35rem 1.1rem;
 }
@@ -88,7 +89,7 @@
 }
 
 /* ── Responsive ──────────────────────────────────────── */
-@media (max-width: 480px) {
+@media (max-width: 800px) {
   .footer-bar {
     flex-direction: column;
     gap: 0.5rem;

@@ -5,7 +5,7 @@
 .world-label {
   display: inline-block;
   margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
+  @include pixel-label(.78rem);
 }
 
 .mario-game-section {
@@ -22,32 +22,11 @@
   margin-bottom: 2.5rem;
 }
 
-.section-kicker {
-  display: inline-block;
-  font-family: var(--font-pixel);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent-color);
-  margin-bottom: 0.75rem;
-}
-
-.section-title {
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  font-weight: 800;
-  background: var(--gradient-mario);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin: 0 0 0.5rem;
-  letter-spacing: -0.03em;
-}
-
 .section-subtitle {
   font-size: 0.9rem;
   color: var(--text-tertiary);
   max-width: 36rem;
-  margin: 0 auto;
+  margin: 1rem auto 0;
 }
 
 /* ── Setup card ──────────────────────────────────────── */

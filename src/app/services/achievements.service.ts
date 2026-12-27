@@ -23,6 +23,7 @@ export class AchievementsService {
     { id: 'explorer', title: 'Explorer', description: 'Viewed all sections', icon: '🏆', unlocked: false },
     { id: 'ai_whisperer', title: 'AI Whisperer', description: 'Asked the avatar 3 questions', icon: '🗣️', unlocked: false },
     { id: 'arcade_champion', title: 'Arcade Champion', description: 'Scored 500+ in the game', icon: '🎮', unlocked: false },
+    { id: 'globetrotter', title: 'Globetrotter', description: 'Explored every travel stamp', icon: '🌏', unlocked: false },
     { id: 'lore_master', title: 'Lore Master', description: 'Clicked all blog posts', icon: '📜', unlocked: false },
     { id: 'code_breaker', title: 'Code Breaker', description: 'Entered the Konami code', icon: '🌟', unlocked: false },
     { id: 'resume_reader', title: 'Resume Reader', description: 'Downloaded the resume', icon: '📄', unlocked: false },

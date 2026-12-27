@@ -12,9 +12,15 @@
     <app-skills></app-skills>
     <app-blog></app-blog>
     <!-- Section ids live on these wrappers so anchors and the mini-map survive @defer swapping its content. -->
+    <div id="travel">
+      @defer (on viewport) {
+        <app-travel></app-travel>
+      } @placeholder {
+        <section class="deferred-section-placeholder apple-section" aria-label="Travel map loads when visible"></section>
+      }
+    </div>
     <div id="avatar-3d">
-      <!-- The twin pulls ~3.6 MB (three.js + model). Its code is prefetched once the browser is idle, so it mounts as soon as it scrolls into view. No click-to-load banner. -->
-      @defer (on viewport; prefetch on idle) {
+      @defer (on viewport) {
         <app-avatar-3d></app-avatar-3d>
       } @placeholder {
         <section class="deferred-section-placeholder apple-section" aria-label="AI twin loads when visible"></section>
@@ -27,7 +33,7 @@
         <app-ai-quiz-game></app-ai-quiz-game>
       } @placeholder {
         <section class="deferred-section-placeholder apple-section" aria-label="AI game loads when visible">
-          <div class="apple-container">AI game ready to load</div>
+          <div class="apple-container">Loading game…</div>
         </section>
       }
     </div>

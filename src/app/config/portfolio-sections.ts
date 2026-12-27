@@ -12,6 +12,7 @@ export const PORTFOLIO_SECTIONS: readonly PortfolioSection[] = [
   { id: 'publications', icon: '🏰', label: 'Projects' },
   { id: 'skill', icon: '⚔', label: 'Skills' },
   { id: 'blogs', icon: '📜', label: 'Writing' },
+  { id: 'travel', icon: '🌏', label: 'Travel' },
   { id: 'avatar-3d', icon: '🤖', label: 'AI Twin' },
   { id: 'education', icon: '🏫', label: 'Education' },
   { id: 'operating-style', icon: '🎮', label: 'Approach' },

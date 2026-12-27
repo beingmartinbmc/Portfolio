@@ -1,9 +1,8 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {PROJECT_LINKS, COMPANY_LINKS} from '../../config/profile-links';
-import {CommonModule} from '@angular/common';
 import {
   OpenSourceProject,
-  OPEN_SOURCE_PROJECTS
+  OPEN_SOURCE_PROJECTS, WORK_PROJECTS
 } from './publications.data';
 
 @Component({
@@ -12,9 +11,9 @@ import {
   styleUrls: ['./publications.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule]
 })
 export class PublicationsComponent implements OnInit {
+  readonly workProjects = WORK_PROJECTS;
   readonly projectLinks = PROJECT_LINKS;
   readonly companyLinks = COMPANY_LINKS;
 

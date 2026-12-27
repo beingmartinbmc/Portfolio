@@ -27,21 +27,22 @@ describe('IntroComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create with hero metrics and focus areas', () => {
+  it('shows each career metric', () => {
     expect(component).toBeTruthy();
     expect(component.heroMetrics.length).toBe(4);
-    expect(component.focusAreas.length).toBe(3);
+    expect(fixture.nativeElement.querySelectorAll('.metric-card').length).toBe(component.heroMetrics.length);
     expect(component.socialLinks).toBeTruthy();
     expect(component.documentLinks).toBeTruthy();
   });
 
-  it('links the hero actions straight to the resume and email', () => {
+  it('links the hero to projects, resume and email', () => {
     const actions: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('.hero-actions a'));
     expect(actions.map(a => a.getAttribute('href'))).toEqual([
+      '#publications',
       component.documentLinks.resume,
-      `mailto:${component.contactLinks.email}`,
     ]);
-    actions[0]!.dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    expect(fixture.nativeElement.querySelector('a[aria-label="Email Ankit"]').href).toBe(`mailto:${component.contactLinks.email}`);
+    actions[1]!.dispatchEvent(new MouseEvent('click', { cancelable: true }));
     expect(achievements.trackResumeDownload).toHaveBeenCalled();
   });
 

@@ -1,7 +1,7 @@
 import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {CONTACT_LINKS, DOCUMENT_LINKS, SOCIAL_LINKS} from '../../config/profile-links';
 import {AchievementsService} from '../../services/achievements.service';
-import {HERO_METRICS, FOCUS_AREAS} from './intro.data';
+import {HERO_METRICS} from './intro.data';
 
 @Component({
   selector: 'app-intro',
@@ -15,7 +15,6 @@ export class IntroComponent {
   readonly documentLinks = DOCUMENT_LINKS;
   readonly contactLinks = CONTACT_LINKS;
   readonly heroMetrics = HERO_METRICS;
-  readonly focusAreas = FOCUS_AREAS;
 
   constructor(private achievements: AchievementsService) {}
 

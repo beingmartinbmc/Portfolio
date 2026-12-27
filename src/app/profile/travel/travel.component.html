@@ -1,0 +1,81 @@
+<section class="apple-section travel" aria-labelledby="travel-heading">
+  <div class="apple-container">
+    <div class="section-header">
+      <div class="eyebrow">Beyond the keyboard</div>
+      <h2 class="section-title" id="travel-heading">World explorer</h2>
+      <p class="section-subtitle">My adventures away from code, one passport stamp at a time.</p>
+    </div>
+    <div class="journal">
+      <div class="map" [class.playing]="playMode.enabled()">
+        <svg [attr.viewBox]="showWorld ? '0 -30 360 240' : west + ' ' + north + ' 96 64'" aria-hidden="true">
+          <image href="assets/images/world.webp" width="360" height="180" preserveAspectRatio="none"/>
+          <polyline [attr.points]="route" stroke="#ffdc79" stroke-width="2" fill="none"
+                    stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+          @if (showWorld) {
+            @for (stamp of stamps; track stamp.code) {
+              <circle [attr.cx]="stamp.x" [attr.cy]="stamp.y" r="2.5" fill="#ffd061"/>
+            }
+            <circle [attr.cx]="current.x" [attr.cy]="current.y" r="6" fill="#ff547d" stroke="white" stroke-width="1.3"/>
+          }
+        </svg>
+        @if (!showWorld) {
+          @for (stamp of stamps; track stamp.code; let i = $index) {
+            @if (stamp.x > west && stamp.x < west + 96 && stamp.y > north && stamp.y < north + 64) {
+              <button type="button" class="marker" [style.left.%]="(stamp.x - west) * 100 / 96"
+                      [style.top.%]="(stamp.y - north) * 100 / 64" [title]="stamp.name"
+                      [attr.aria-label]="'Visit ' + stamp.name" [attr.aria-pressed]="index === i" (click)="visit(i)">{{ i + 1 }}</button>
+            }
+          }
+        }
+        <span #plane class="plane play-only" aria-hidden="true" [class.flying]="flying" [class.westbound]="facingLeft"
+              [style.left.%]="showWorld ? current.x * 100 / 360 : (current.x - west) * 100 / 96"
+              [style.top.%]="showWorld ? (current.y + 30) * 100 / 240 : (current.y - north) * 100 / 64">
+          <svg viewBox="0 0 32 18" shape-rendering="crispEdges">
+            <g class="contrail">
+              <path fill="#fff5ad" d="M-4 6h4v2h-4zM-10 7h3v2h-3zM-16 6h2v2h-2z"/>
+              <path fill="#ffae30" d="M-6 9h5v1h-5zM-13 11h3v1h-3z"/>
+            </g>
+            <path fill="#0b102d" d="M0 1h5v1h1v2h2v1h3V3H9V0h6v1h2v2h2v1h2v1h5v1h2v2h2v1h2v3h-1v1h-3v1H18v2h-3v2H8v-2h2v-2h2v-1H7v-1H4v-2H2V8H1V5H0z"/>
+            <path fill="#ff435a" d="M1 2h3v1h1v2h2v2H2V5H1zM10 1h4v1h2v2h2v1h-5V3h-2V2h-1z"/>
+            <path fill="#fff" d="M2 6h23v1h2v2h2v1h2v2H6v-2H4V8H2z"/>
+            <path fill="#abcfe5" d="M6 11h24v1h-3v1H9v-1H6z"/>
+            <path fill="#ffb42a" d="M3 8h19v2H5V9H3zM29 10h2v2h-2z"/>
+            <path fill="#152849" d="M9 7h2v2H9zM13 7h2v2h-2zM17 7h2v2h-2zM22 6h3v1h2v2h1v1h-6z"/>
+            <path fill="#4cddff" d="M23 7h2v1h1v1h-3z"/>
+            <path fill="#142443" d="M15 10h8v2h-2v1h-2v1h-2v1h-5v-2h2v-2h1z"/>
+            <path fill="#f74355" d="M16 11h5v1h-2v1h-2v2h-3v2h-4v-1h2v-2h2v-1h2z"/>
+            <path fill="#ffc765" d="M10 16h4v1h-4zM1 2h3v1H1z"/>
+          </svg>
+        </span>
+        <button type="button" class="zoom" [attr.aria-pressed]="world" (click)="toggleView()">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
+          </svg>
+          {{ world ? 'Region view' : 'World view' }}
+        </button>
+      </div>
+      <div class="story">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="postcard" [class.generic]="!current.tile" [style.background-position]="current.tile"></div>
+          <div class="page">Stamp {{ index + 1 }} / {{ stamps.length }}</div>
+          <h3><span aria-hidden="true">{{ current.flag }}</span> {{ current.name }}</h3>
+          <p>{{ current.note || 'Another country unlocked in my travel journal.' }}</p>
+        </div>
+        <div class="pager">
+          <button type="button" class="apple-btn apple-btn-secondary" aria-label="Previous stamp" (click)="visit(index - 1)">←</button>
+          <button type="button" class="apple-btn apple-btn-primary" (click)="visit(index + 1)">
+            {{ index === stamps.length - 1 ? 'Start again' : 'Next stop' }} →
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="passport" role="group" aria-label="Passport stamps">
+      <span>{{ stamps.length }} countries unlocked</span>
+      @for (stamp of stamps; track stamp.code; let i = $index) {
+        <button type="button" [attr.aria-pressed]="index === i" (click)="visit(i)" [title]="stamp.name">
+          <span aria-hidden="true">{{ stamp.flag }}</span>{{ stamp.name }}
+        </button>
+      }
+    </div>
+  </div>
+</section>

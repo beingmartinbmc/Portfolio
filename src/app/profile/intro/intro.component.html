@@ -1,92 +1,111 @@
-<section class="hero-section">
+<section id="top" class="hero-section" aria-labelledby="hero-title">
   <div class="apple-container hero-grid">
     <div class="hero-copy">
-      <span class="section-kicker">Senior Backend Engineer • Distributed Systems • AI Platforms</span>
-
-      <h1 class="hero-title">
-        <span>Backend systems that scale.</span>
-        <span>AI platforms that ship.</span>
-      </h1>
-
+      <div class="player">
+        <span class="play-only">Player 01</span><span class="pro-only">Bengaluru, India</span>
+        <svg class="play-only" viewBox="0 0 51 13" width="77" height="20" aria-hidden="true">
+          <defs>
+            <g id="heart">
+              <path fill="#b62254" d="M2 1h4v2h2V1h4v2h2v5h-2v2h-2v2H8v1H6v-1H4v-2H2V8H0V3h2z"/>
+              <path fill="#ff4865" d="M2 0h4v2h2V0h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V8H2V6H0V2h2z"/>
+              <path fill="#ffdae1" d="M2 2h3v1H3v2H2z"/>
+            </g>
+          </defs>
+          <use href="#heart"/><use href="#heart" x="18"/><use href="#heart" x="36"/>
+        </svg>
+      </div>
+      <h1 class="hero-title" id="hero-title">Ankit <span>Sharma</span></h1>
+      <p class="role">Senior Backend Engineer</p>
       <p class="hero-summary">
-        Senior backend engineer with 6+ years designing distributed systems and AI platforms across CRM, payments, and
-        gaming. Java and Go, event-driven architectures, low-latency pipelines, and LLM workflows. Currently driving
-        telephony infrastructure and support automation at Salesforce.
+        I build distributed systems and AI platforms. Currently at <strong>Salesforce</strong>,
+        working on telephony infrastructure and support automation.
       </p>
-
-      <div class="hero-metrics">
-        @for (metric of heroMetrics; track metric.label) {
-          <div class="metric-card">
-            <span class="metric-value">{{ metric.value }}</span>
-            <span class="metric-label">{{ metric.label }}</span>
-          </div>
-        }
-      </div>
-
-      <div class="hero-meta">
-        <span class="hero-chip">SMTS @ Salesforce</span>
-        <span class="hero-chip">ex-Games24x7</span>
-        <span class="hero-chip">ex-Walmart</span>
-        <span class="hero-chip">Java • Go • Kafka • Redis • LLMs</span>
-      </div>
-
       <div class="hero-actions">
-        <a class="apple-btn apple-btn-primary" [href]="documentLinks.resume" target="_blank" rel="noopener" (click)="trackResumeDownload()">
-          <span aria-hidden="true">↗</span>
+        <a class="apple-btn apple-btn-primary" href="#publications">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+            <path d="M1 0h2v2h3v2h3v2h3v4H9v2H6v2H3v2H1Z"/>
+          </svg>
+          View projects
+        </a>
+        <a class="apple-btn apple-btn-secondary" [href]="documentLinks.resume" target="_blank" rel="noopener" (click)="trackResumeDownload()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/>
+          </svg>
           View resume
         </a>
-        <a class="apple-btn apple-btn-secondary" [href]="'mailto:' + contactLinks.email">
-          <span aria-hidden="true">✉</span>
-          Email me
-        </a>
       </div>
-
       <div class="hero-social">
-        <a class="social-link" [href]="socialLinks.linkedin" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn profile" (click)="trackSocialClick()">
-          <span aria-hidden="true">in</span>
+        <a [href]="socialLinks.github" target="_blank" rel="noopener" aria-label="GitHub profile" (click)="trackSocialClick()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.6-1.3-1.6-1-.8.1-.8.1-.8 1.1.1 1.7 1.2 1.7 1.2 1.1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.3.8 1 .8 2.1v3.1c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .9Z"/></svg>
         </a>
-        <a class="social-link" [href]="socialLinks.github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub profile" (click)="trackSocialClick()">
-          <span aria-hidden="true">GH</span>
+        <a [href]="socialLinks.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn profile" (click)="trackSocialClick()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.3 1.5h17.4q1.8 0 1.8 1.8v17.4q0 1.8-1.8 1.8H3.3q-1.8 0-1.8-1.8V3.3q0-1.8 1.8-1.8ZM5 9.3V19h3V9.3Zm1.5-5a1.8 1.8 0 1 0 .01 3.6 1.8 1.8 0 0 0-.01-3.6Zm3.7 5V19h3v-5.1c0-2.9 3.4-2.9 3.4 0V19h3v-5.8c0-4.8-4.6-5-6.4-2.5V9.3Z"/></svg>
         </a>
-        <a class="social-link" [href]="socialLinks.stackOverflow" target="_blank" rel="noopener" title="Stack Overflow" aria-label="Stack Overflow profile" (click)="trackSocialClick()">
-          <span aria-hidden="true">SO</span>
+        <a [href]="socialLinks.stackOverflow" target="_blank" rel="noopener" aria-label="Stack Overflow profile" (click)="trackSocialClick()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M4 15v7h16v-7M7 18h10M7 14l10 1M8 10l10 3M10 6l9 5M14 2l7 7"/>
+          </svg>
         </a>
+        <a [href]="'mailto:' + contactLinks.email" aria-label="Email Ankit">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
+          </svg>
+        </a>
+        <span class="location play-only">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>
+          </svg>
+          Bengaluru, India
+        </span>
       </div>
-
     </div>
-
-    <div class="hero-panel apple-card">
-      <div class="hero-portrait">
-        <img
-          alt="Ankit Sharma"
-          src="assets/images/ankit.webp"
-          width="768"
-          height="1152"
-          fetchpriority="high"
-          decoding="async">
+    <div class="character">
+      <div class="portrait-frame">
+        <img class="hero-portrait" alt="Ankit Sharma" src="assets/images/ankit-desk.webp"
+         srcset="assets/images/ankit-desk-small.webp 650w, assets/images/ankit-desk.webp 1060w"
+         sizes="(max-width: 760px) min(84vw, 445px), min(37vw, 510px)"
+         width="1060" height="922" fetchpriority="high">
       </div>
-
-      <div class="hero-panel-content">
-        <div class="panel-header">
-          <span class="panel-eyebrow">What I optimize for</span>
-          <span class="panel-status">Open to conversations</span>
-        </div>
-
-        <div class="focus-list">
-          @for (area of focusAreas; track area.title) {
-            <article class="focus-card" [attr.data-color]="area.color">
-              <div class="fc-icon">{{ area.icon }}</div>
-              <div class="fc-body">
-                <div class="fc-header">
-                  <h3 class="fc-title">{{ area.title }}</h3>
-                  <span class="fc-tag play-only">{{ area.tag }}</span>
-                </div>
-                <p class="fc-desc">{{ area.description }}</p>
-              </div>
-            </article>
+      <div class="status">Open to conversations</div>
+      <i class="spark spark-left" aria-hidden="true"></i>
+      <i class="spark spark-right" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div class="apple-container hero-metrics">
+    @for (metric of heroMetrics; track metric.label) {
+      <div class="metric-card">
+        <svg viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true">
+          @switch (metric.icon) {
+            @case ('star') {
+              <path fill="#f08322" d="M7 1h2v2h1v3h5v3h-2v2h-2v2h1v3h-2v-1H9v-1H7v1H6v1H4v-3h1v-2H3V9H1V6h5V3h1z"/>
+              <path fill="#ffce31" d="M7 0h2v2h1v3h5v2h-2v2h-2v3h1v2h-2v-1H9v-1H7v1H6v1H4v-2h1V9H3V7H1V5h5V2h1z"/>
+              <path fill="#fff49b" d="M7 1h1v4H7zm-5 4h5v1H2z"/>
+              <path fill="#432449" d="M6 7h1v3H6zm3 0h1v3H9z"/>
+            }
+            @case ('gem') {
+              <path fill="#4765f0" d="M3 2h10v2h2v2h1v2h-2v2h-2v2h-2v2H9v1H7v-1H6v-2H4v-2H2V8H0V6h1V4h2z"/>
+              <path fill="#5de4ff" d="M3 1h10v2h2v2h1v2H0V5h1V3h2z"/>
+              <path fill="#249ffa" d="M6 1h4v2h1v2h1v1H4V5h1V3h1zM2 7h3v2h1v2h1v2H6v-2H4V9H2z"/>
+              <path fill="#95f6ff" d="M5 7h6v2h-1v2H9v2H7v-2H6V9H5z"/>
+              <path fill="white" d="M3 2h2v1H4v1H2V3h1zm3 2h3v1H6z"/>
+            }
+            @case ('coin') {
+              <path fill="#db6522" d="M5 1h7v1h2v2h1v9h-2v2h-2v1H5v-1H3v-2H2V4h1V2h2z"/>
+              <path fill="#ffca24" d="M5 0h6v1h2v2h1v9h-2v2h-2v1H5v-1H3v-2H2V3h1V1h2z"/>
+              <path fill="#fff79b" d="M5 1h5v1H5v2H4v7H3V3h2zM8 13h3v1H8z"/>
+              <path fill="#e47921" d="M7 3h3v9H7v-1H6V4h1z"/>
+              <path fill="#ffe96a" d="M8 4h1v7H8z"/>
+            }
+            @case ('bot') {
+              <path fill="#9164eb" d="M7 1h2v4h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V8h2V6h1V5h4z"/>
+              <path fill="#d8b8ff" d="M3 4h10v1h1v7h-1v1H3v-1H2V5h1z"/>
+              <path fill="#292456" d="M4 6h8v1h1v4H3V7h1z"/>
+              <path fill="#67fff2" d="M5 7h2v3H5zm4 0h2v3H9zM7 0h2v2H7z"/>
+            }
           }
-        </div>
+        </svg>
+        <div><strong>{{ metric.value }}</strong><span>{{ metric.label }}</span></div>
       </div>
-    </div>
+    }
   </div>
 </section>

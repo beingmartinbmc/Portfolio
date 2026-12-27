@@ -1,13 +1,13 @@
-<div class="rpg-skills-section" id="skill">
-  <div class="rpg-container">
+<div class="apple-section" id="skill">
+  <div class="apple-container">
     <div class="section-header">
-      <div class="world-label"><span class="pro-only">SKILLS</span><span class="play-only">⚔ SKILL INVENTORY</span></div>
-      <h2 class="section-title">Backend, Platform &amp; Gen AI</h2>
+      <div class="eyebrow"><span class="pro-only">SKILLS</span><span class="play-only">Skill inventory</span></div>
+      <h2 class="section-title">Skills &amp; tools</h2>
       <p class="section-subtitle">
         @if (systemMode) {
-          Architecture route — how these skills connect in production
+          Follow a request through the stack.
         } @else {
-          <span class="pro-only">Grouped by where they sit in the stack.</span><span class="play-only">RPG inventory — every card is a skill earned in production.</span>
+          <span class="pro-only">Grouped by where they sit in the stack.</span><span class="play-only">Select a category to inspect the skills and their XP.</span>
         }
       </p>
 
@@ -37,7 +37,7 @@
           [attr.aria-pressed]="systemMode"
           (click)="toggleSystemMode()">
           <span class="system-mode-icon">&#x1f3ae;</span>
-          <span class="system-mode-label">{{ systemMode ? 'Skill inventory' : 'Architecture route' }}</span>
+          <span class="system-mode-label">{{ systemMode ? 'Back to skills' : 'Architecture route' }}</span>
         </button>
       </div>
     </div>
@@ -97,7 +97,12 @@
     } @else {
 
     <!-- Category groups -->
-    @for (constellation of constellations; track constellation.id) {
+    <div class="filters" role="group" aria-label="Skill categories">
+      @for (category of constellations; track category.id; let i = $index) {
+        <button type="button" [attr.aria-pressed]="selectedCategory === i" (click)="selectedCategory = i">{{ category.name }}</button>
+      }
+    </div>
+    @if (constellations[selectedCategory]; as constellation) {
       <div class="category-group">
         <div class="category-header">
           <div class="category-color-bar" [style.background]="constellation.color"></div>
@@ -111,14 +116,8 @@
                  [ngClass]="{
                    'skill-card--primary': skill.level === 'primary',
                    'skill-card--secondary': skill.level === 'secondary',
-                   'skill-card--supporting': skill.level === 'supporting',
-                   'skill-card--flow': isSystemFlowNode(skill)
+                   'skill-card--supporting': skill.level === 'supporting'
                  }">
-
-              <!-- Flow badge for system mode -->
-              @if (isSystemFlowNode(skill)) {
-                <div class="flow-badge">{{ getSystemFlowIndex(skill) + 1 }}</div>
-              }
 
               <div class="card-top">
                 <span class="level-tag" [ngClass]="'level-tag--' + skill.level">
@@ -127,7 +126,7 @@
                 <span class="xp-number play-only" [style.color]="constellation.color">{{ skill.proficiency }} XP</span>
               </div>
 
-              <h4 class="skill-name">{{ getDisplayName(skill) }}</h4>
+              <h4 class="skill-name">{{ skill.name }}</h4>
               <p class="skill-tooltip">{{ skill.tooltip }}</p>
 
               <div class="xp-bar-track play-only">
