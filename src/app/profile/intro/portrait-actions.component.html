@@ -1,0 +1,32 @@
+<div class="effects" role="status" aria-atomic="true">
+  @for (scene of scenes(); track scene.id) {
+    <div class="scene" [class]="scene.action">
+      @if (scene.action === 'duck') {
+        @for (i of [0, 1, 2, 3, 4]; track i) {
+          <svg class="duckling" [style.--i]="i" aria-hidden="true"><use href="assets/images/portrait-actions.svg#duck"/></svg>
+        }
+      } @else {
+        @if (scene.action === 'aarti') {
+          <svg class="thali" aria-hidden="true"><use href="assets/images/portrait-actions.svg#aarti"/></svg>
+        }
+        @for (slot of slots; track slot; let i = $index) {
+          <svg class="shower" [style.left.%]="slot" [style.--i]="i" aria-hidden="true">
+            <use [attr.href]="'assets/images/portrait-actions.svg#' + (scene.action === 'dollar' ? 'dollar' : 'petal')"/>
+          </svg>
+        }
+      }
+      <span class="message">{{ scene.message }}</span>
+    </div>
+  }
+</div>
+<div class="controls" role="group" aria-label="Play with Ankit’s portrait">
+  <button type="button" title="Toss a virtual dollar" (click)="play('dollar')">
+    <svg aria-hidden="true"><use href="assets/images/portrait-actions.svg#dollar"/></svg>Toss $1
+  </button>
+  <button type="button" title="Offer aarti" (click)="play('aarti')">
+    <svg aria-hidden="true"><use href="assets/images/portrait-actions.svg#aarti"/></svg>Aarti
+  </button>
+  <button type="button" title="Send in the rubber ducks" (click)="play('duck')">
+    <svg aria-hidden="true"><use href="assets/images/portrait-actions.svg#duck"/></svg>Quack!
+  </button>
+</div>

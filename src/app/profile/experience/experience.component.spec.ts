@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 
 import {ExperienceComponent} from './experience.component';
+import {calculateTotalExperience} from './experience.data';
 
 describe('ExperienceComponent', () => {
   let component: ExperienceComponent;
@@ -23,8 +24,10 @@ describe('ExperienceComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('computes a positive total experience', () => {
-    expect(parseFloat(component.totalExperience)).toBeGreaterThan(0);
+  it('counts years from the career start date to one decimal place', () => {
+    expect(calculateTotalExperience(new Date('2020-01-01'))).toBe('0.0');
+    expect(calculateTotalExperience(new Date('2026-07-01'))).toBe('6.5');
+    expect(calculateTotalExperience(new Date('2027-01-01'))).toBe('7.0');
   });
 
   it('builds a non-empty timeline with the current role at the end', () => {

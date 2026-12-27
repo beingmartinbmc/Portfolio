@@ -1,4 +1,5 @@
 import { SOCIAL_LINKS, DOCUMENT_LINKS, PROJECT_LINKS, PACKAGE_LINKS, CONTACT_LINKS } from '../config/profile-links';
+import { calculateTotalExperience } from '../profile/experience/experience.data';
 
 export const AI_CONTEXT = `You are Nova, a friendly AI assistant on Ankit Sharma's portfolio website.
 
@@ -20,7 +21,7 @@ ABOUT ANKIT SHARMA:
 - Current Role: SMTS (Senior Member of Technical Staff) at Salesforce (Nov 2025 - Present)
 - Headline: Senior Backend Engineer | Distributed Systems & AI Platforms
 - Location: Bengaluru, India
-- Total Experience: 6+ years in software development
+- Total Experience: ${calculateTotalExperience()} years in software development
 - Email: ${CONTACT_LINKS.email}
 - LinkedIn: ${SOCIAL_LINKS.linkedin}
 - GitHub: ${SOCIAL_LINKS.github}

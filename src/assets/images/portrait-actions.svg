@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dollar" viewBox="0 0 28 18" shape-rendering="crispEdges">
+    <path fill="#092836" d="M0 0h28v18H0z"/>
+    <path fill="#10a76b" d="M1 1h26v16H1z"/>
+    <path fill="#a4fc9e" d="M1 1h26v14H1z"/>
+    <path fill="#1c9955" d="M5 3h18v2h2v6h-2v2H5v-2H3V5h2z"/>
+    <path fill="#b9ff93" d="M5 7h2v2H5zm16 0h2v2h-2zM11 2h6v2h2v8h-2v2h-6v-2H9V4h2z"/>
+    <path fill="#0f6a42" d="M13 3h2v1h2v2h-4v1h4v5h-2v1h-2v-1h-2v-2h4V9h-4V4h2z"/>
+  </symbol>
+  <symbol id="aarti" viewBox="0 0 44 32" shape-rendering="crispEdges">
+    <!-- Brass thali, marigolds, kumkum and a lit diya. -->
+    <path fill="#612639" d="M0 21h2v-2h5v-2h30v2h5v2h2v5h-3v2h-5v2H8v-2H3v-2H0z"/>
+    <path fill="#df7122" d="M1 22h42v3h-3v2h-5v2H9v-2H4v-2H1z"/>
+    <path fill="#ffcc39" d="M1 21h3v-1h4v-2h28v2h4v1h3v3h-4v1h-5v1H10v-1H5v-1H1z"/>
+    <path fill="#ac4221" d="M5 21h6v-2h22v2h6v2h-6v1H11v-1H5z"/>
+    <path fill="#fff8ac" d="M2 23h4v1H2zm6 1h5v1H8zm7 1h15v1H15zm19-1h4v1h-4z"/>
+    <path fill="#ffe560" d="M11 27h3v1h-3zm6 0h3v1h-3zm6 0h3v1h-3zm6 0h3v1h-3z"/>
+    <path fill="#5aa13a" d="M3 17h5v2h7v4H7v-2H3zm26 2h7v-2h5v3h-3v3h-9z"/>
+    <path fill="#ff4b41" d="M7 15h4v2h2v4H6v-4h1zm26 1h5v2h1v3h-8v-3h2z"/>
+    <path fill="#ff9d10" d="M11 17h4v2h2v4H9v-4h2zm18 0h4v2h2v4h-8v-4h2z"/>
+    <path fill="#fff276" d="M11 18h3v2h-3zm18 0h3v2h-3z"/>
+    <path fill="#fb7c0b" d="M21 0h2v5h2v3h2v6h-2v2h-6v-2h-2V9h2V6h2z"/>
+    <path fill="#ffdc25" d="M21 4h2v4h2v6h-6v-4h2z"/>
+    <path fill="#fffad0" d="M21 8h2v3h1v4h-4v-4h1z"/>
+    <path fill="#742330" d="M13 14h18v3h-2v3h-3v2h-8v-2h-3v-3h-2z"/>
+    <path fill="#ff8e12" d="M15 16h14v2h-3v2h-8v-2h-3z"/>
+    <path fill="#fff1a4" d="M14 14h16v2H14zM9 8h4v1H9zm2-2h1v5h-1zm20-1h3v1h-3zm1-1h1v3h-1z"/>
+  </symbol>
+  <symbol id="petal" viewBox="0 0 8 8" shape-rendering="crispEdges">
+    <path fill="#ff3b65" d="M0 2h2V1h3v1h2v5H2V6H0z"/>
+    <path fill="#ffacc4" d="M1 2h4v2H3v1H1z"/>
+  </symbol>
+  <symbol id="duck" viewBox="0 0 22 18" shape-rendering="crispEdges">
+    <path fill="#5d2630" d="M0 7h3v1h5V3h2V1h2V0h4v1h2v2h1v2h3v4h-2v1h-3v5h-2v2H3v-2H1v-2H0z"/>
+    <path fill="#ffb213" d="M1 9h3v1h6V8H9V3h2V2h2V1h3v1h1v2h1v4h-3v2h1v4h-2v2H4v-2H2v-2H1z"/>
+    <path fill="#ffe338" d="M2 9h7v1h2V7H9V4h2V2h5v1h1v4h-3v3h1v3h-2v1H5v-2H2z"/>
+    <path fill="#ff651a" d="M16 6h5v2h-5z"/>
+    <path fill="#17142c" d="M14 4h2v2h-2z"/>
+    <path fill="#fff9a3" d="M11 3h2v1h-2zM5 10h5v2H5z"/>
+  </symbol>
+</svg>
