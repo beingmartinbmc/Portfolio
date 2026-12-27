@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, afterRenderEffect, ViewChild, ViewChildren, QueryList, ElementRef, NgZone, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { EXPERIENCE_ITEMS, EXPERIENCE_START_DATE, ExperienceItem } from './experience.data';
+import { EXPERIENCE_ITEMS, ExperienceItem } from './experience.data';
 import { PlayModeService } from '../../services/play-mode.service';
 import { AchievementsService } from '../../services/achievements.service';
 
@@ -24,7 +24,6 @@ export class ExperienceComponent implements OnInit, OnDestroy {
   @ViewChildren('stopEl') stopEls?: QueryList<ElementRef<HTMLElement>>;
 
   readonly playMode = inject(PlayModeService);
-  totalExperience = '0.0';
   stops: TimelineStop[] = [];
   companies: TimelineStop[] = [];
   activeStop: TimelineStop | null = null;
@@ -94,7 +93,6 @@ export class ExperienceComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.calculateTotalExperience();
     this.buildTimeline();
     this.marioPosition = this.stops.length - 1;
     this.activeStop = this.stops[this.marioPosition] ?? null;
@@ -104,13 +102,6 @@ export class ExperienceComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.runTimer) clearTimeout(this.runTimer);
     if (this.idleTimer) clearTimeout(this.idleTimer);
-  }
-
-  private calculateTotalExperience(): void {
-    const start = new Date(EXPERIENCE_START_DATE);
-    const now = new Date();
-    const years = Math.abs(now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
-    this.totalExperience = years.toFixed(1);
   }
 
   private buildTimeline(): void {

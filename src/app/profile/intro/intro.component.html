@@ -69,6 +69,9 @@
       <div class="status">Open to conversations</div>
       <i class="spark spark-left" aria-hidden="true"></i>
       <i class="spark spark-right" aria-hidden="true"></i>
+      @if (playMode.enabled()) {
+        <app-portrait-actions></app-portrait-actions>
+      }
     </div>
   </div>
   <div class="apple-container hero-metrics">

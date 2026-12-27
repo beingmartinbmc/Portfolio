@@ -1,3 +1,5 @@
+import {calculateTotalExperience} from '../experience/experience.data';
+
 export interface CodeRealm {
   readonly id: string;
   readonly file: string;
@@ -31,7 +33,7 @@ export const CODE_REALMS: readonly CodeRealm[] = [
     glyph: '//',
     x: 34, y: 10,
     code: `export const about = {
-  years: '6+',
+  years: '${calculateTotalExperience()}',
   bias: 'backend first',
   ai: 'where it earns its place',
   owns: ['latency', 'correctness', 'on-call'],

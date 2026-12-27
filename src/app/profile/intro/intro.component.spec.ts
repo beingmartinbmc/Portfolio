@@ -1,7 +1,9 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { IntroComponent } from './intro.component';
+import { calculateTotalExperience } from '../experience/experience.data';
 import { AchievementsService } from '../../services/achievements.service';
+import { PlayModeService } from '../../services/play-mode.service';
 
 describe('IntroComponent', () => {
   let component: IntroComponent;
@@ -16,7 +18,10 @@ describe('IntroComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [IntroComponent],
-      providers: [{ provide: AchievementsService, useValue: achievements }],
+      providers: [
+        { provide: AchievementsService, useValue: achievements },
+        { provide: PlayModeService, useValue: { enabled: () => true } },
+      ],
     }).compileComponents();
   }));
 
@@ -31,9 +36,35 @@ describe('IntroComponent', () => {
     expect(component).toBeTruthy();
     expect(component.heroMetrics.length).toBe(4);
     expect(fixture.nativeElement.querySelectorAll('.metric-card').length).toBe(component.heroMetrics.length);
+    expect(fixture.nativeElement.querySelector('.metric-card strong').textContent).toBe(calculateTotalExperience());
     expect(component.socialLinks).toBeTruthy();
     expect(component.documentLinks).toBeTruthy();
   });
+
+  it('replays portrait actions, replaces the previous effect and clears after the last tap', fakeAsync(() => {
+    const portrait: HTMLElement = fixture.nativeElement.querySelector('.character');
+    const [tip, aarti, duck] = Array.from(portrait.querySelectorAll('button'));
+    tip!.click();
+    fixture.detectChanges();
+    expect(portrait.textContent).toContain('Pixel tips $1');
+    tick(500);
+    tip!.click();
+    fixture.detectChanges();
+    expect(portrait.textContent).toContain('Pixel tips $2');
+    aarti!.click();
+    fixture.detectChanges();
+    expect(portrait.querySelector('.thali')).not.toBeNull();
+    duck!.click();
+    fixture.detectChanges();
+    expect(portrait.querySelector('.thali')).toBeNull();
+    expect(portrait.querySelectorAll('.duckling').length).toBe(5);
+    tick(2800);
+    fixture.detectChanges();
+    expect(portrait.querySelectorAll('.scene').length).toBe(1);
+    tick(400);
+    fixture.detectChanges();
+    expect(portrait.querySelector('.scene')).toBeNull();
+  }));
 
   it('links the hero to projects, resume and email', () => {
     const actions: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('.hero-actions a'));

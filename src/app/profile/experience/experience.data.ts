@@ -24,6 +24,12 @@ export interface OrbitPlanet {
 
 export const EXPERIENCE_START_DATE = '2020-01-01';
 
+export function calculateTotalExperience(now = new Date()): string {
+  const elapsed = now.getTime() - Date.parse(EXPERIENCE_START_DATE);
+  const years = Math.max(0, elapsed) / (1000 * 60 * 60 * 24 * 365.25);
+  return years.toFixed(1);
+}
+
 export const EXPERIENCE_ITEMS: ExperienceItem[] = [
   {
     id: 'smts-salesforce',
