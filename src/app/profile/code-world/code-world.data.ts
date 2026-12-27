@@ -114,6 +114,18 @@ export const CODE_REALMS: readonly CodeRealm[] = [
 ];`,
   },
   {
+    id: 'travel',
+    file: 'travel.data.ts',
+    title: 'Travel',
+    glyph: '✈',
+    x: 27, y: 52,
+    code: `import {TRAVEL_STAMPS} from './travel.data';
+
+export const passport = TRAVEL_STAMPS.map(
+  stamp => stamp.code
+);`,
+  },
+  {
     id: 'avatar-3d',
     file: 'twin.ts',
     title: 'AI twin',

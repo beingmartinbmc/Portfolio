@@ -162,9 +162,16 @@ describe('HeaderComponent', () => {
     expect(closeSpy).toHaveBeenCalled();
   }));
 
-  it('opens the code world from the brace mark', () => {
-    fixture.nativeElement.querySelector('.brand-mark').click();
+  it('loads the code world only when opened from More', async () => {
+    expect(fixture.nativeElement.querySelector('app-code-world')).toBeNull();
+    fixture.nativeElement.querySelector('.more-toggle').click();
     fixture.detectChanges();
+    expect(component.moreOpen).toBeTrue();
+    fixture.nativeElement.querySelector('.code-link').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.moreOpen).toBeFalse();
     expect(fixture.nativeElement.querySelector('.code-world')).toBeTruthy();
     expect(document.body.style.overflow).toBe('hidden');
   });

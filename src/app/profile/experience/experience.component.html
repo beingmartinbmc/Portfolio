@@ -1,166 +1,138 @@
-<div class="apple-section" id="experience">
+<section class="apple-section" id="experience">
   <div class="apple-container">
-
-    <!-- Header -->
-    <div class="section-header" data-anim="fade-up">
-      <div class="world-label">⚔ WORLD MAP</div>
-      <h2 class="section-title" data-text-reveal>Professional Experience</h2>
-      <p class="section-subtitle">
-        <span class="xp-total">{{ totalExperience }} YRS</span> of quests completed across {{ stops.length }} worlds
-      </p>
+    <div class="section-header">
+      <div class="eyebrow"><span class="pro-only">Career</span><span class="play-only">World map · {{ stops.length }} stops</span></div>
+      <h2 class="section-title">Experience</h2>
     </div>
+    @if (playMode.enabled()) {
+      <div class="world-map">
 
-    <!-- ═══════ WORLD MAP TIMELINE ═══════ -->
-    <div class="world-map" data-anim="fade-up">
+        <!-- Scrollable track -->
+        <div class="map-track" #mapTrack>
 
-      <!-- Scrollable track -->
-      <div class="map-track" #mapTrack>
+          <!-- Ground / brick path -->
+          <div class="ground-layer"></div>
 
-        <!-- Ground / brick path -->
-        <div class="ground-layer"></div>
-
-        <!-- Dotted trail connecting stops — doubles as a Pac-Man maze line -->
-        <div class="trail-line">
-          <!-- Pac-Man chomps along the trail, eating the dots -->
-          <div class="pacman-runner">
-            <div class="pacman"></div>
-          </div>
-          <!-- A ghost gives chase a little behind Pac-Man -->
-          <div class="ghost-runner">
-            <div class="ghost">
-              <span class="ghost-eye left"></span>
-              <span class="ghost-eye right"></span>
+          <!-- Dotted trail connecting stops — doubles as a Pac-Man maze line -->
+          <div class="trail-line">
+            <!-- Pac-Man chomps along the trail, eating the dots -->
+            <div class="pacman-runner">
+              <div class="pacman"></div>
             </div>
-          </div>
-        </div>
-
-        <!-- Travelling Mario — runs between stops on selection -->
-        <div
-          class="mario-sprite"
-          [class.running]="marioRunning"
-          [class.facing-left]="marioFacingLeft"
-          [class.scrubbing]="marioScrubbing"
-          [style.left.px]="marioLeft">
-          <div class="mario-pixel">
-            <div class="mario-cap">
-              <span class="cap-emblem">M</span>
-              <span class="cap-brim"></span>
-            </div>
-            <div class="mario-head">
-              <span class="mario-hair left"></span>
-              <span class="mario-hair right"></span>
-              <span class="mario-eye left"></span>
-              <span class="mario-eye right"></span>
-              <span class="mario-nose"></span>
-              <span class="mario-mustache"></span>
-            </div>
-            <div class="mario-torso">
-              <span class="mario-arm"></span>
-              <span class="mario-overall-strap"></span>
-              <span class="mario-button"></span>
-            </div>
-            <div class="mario-legs">
-              <span class="mario-leg left"></span>
-              <span class="mario-leg right"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stops -->
-        @for (stop of stops; track stop.id; let i = $index; let last = $last) {
-          <button
-            #stopEl
-            class="map-stop"
-            [class.active]="isStopActive(stop)"
-            [class.current]="stop.isCurrent"
-            [class.mario-here]="marioPosition === i"
-            type="button"
-            [attr.aria-label]="'View experience at ' + stop.company"
-            (click)="selectStop(stop, i)">
-
-            <!-- Flag pole -->
-            <div class="flag-pole">
-              <div class="flag-banner" [class.flag-current]="stop.isCurrent">
-                <span class="flag-year">{{ getStopPeriod(stop) }}</span>
+            <!-- A ghost gives chase a little behind Pac-Man -->
+            <div class="ghost-runner">
+              <div class="ghost">
+                <span class="ghost-eye left"></span>
+                <span class="ghost-eye right"></span>
               </div>
             </div>
+          </div>
 
-            <!-- Platform block with logo -->
-            <div class="stop-block">
-              <img [src]="stop.logo" [alt]="stop.company + ' logo'" class="stop-logo" loading="lazy" decoding="async" width="48" height="48" />
+          <!-- Travelling Mario — runs between stops on selection -->
+          <div
+            class="mario-sprite"
+            [class.running]="marioRunning"
+            [class.facing-left]="marioFacingLeft"
+            [class.scrubbing]="marioScrubbing"
+            [style.left.px]="marioLeft">
+            <div class="mario-pixel">
+              <div class="mario-cap">
+                <span class="cap-emblem">M</span>
+                <span class="cap-brim"></span>
+              </div>
+              <div class="mario-head">
+                <span class="mario-hair left"></span>
+                <span class="mario-hair right"></span>
+                <span class="mario-eye left"></span>
+                <span class="mario-eye right"></span>
+                <span class="mario-nose"></span>
+                <span class="mario-mustache"></span>
+              </div>
+              <div class="mario-torso">
+                <span class="mario-arm"></span>
+                <span class="mario-overall-strap"></span>
+                <span class="mario-button"></span>
+              </div>
+              <div class="mario-legs">
+                <span class="mario-leg left"></span>
+                <span class="mario-leg right"></span>
+              </div>
             </div>
+          </div>
 
-            <!-- Company name -->
-            <span class="stop-name">{{ stop.company }}</span>
+          <!-- Stops -->
+          @for (stop of stops; track stop.id; let i = $index) {
+            <button
+              #stopEl
+              class="map-stop"
+              [attr.aria-expanded]="isStopActive(stop)"
+              [class.active]="isStopActive(stop)"
+              [class.current]="stop.isCurrent"
+              [class.mario-here]="marioPosition === i"
+              type="button"
+              [attr.aria-label]="'View experience at ' + stop.company"
+              (click)="selectStop(stop, i)">
 
-            <!-- Coin indicator for multi-role -->
-            @if (stop.roles.length > 1) {
-              <span class="coin-count">🪙 {{ stop.roles.length }} roles</span>
-            }
+              <!-- Flag pole -->
+              <div class="flag-pole">
+                <div class="flag-banner" [class.flag-current]="stop.isCurrent">
+                  <span class="flag-year">{{ getStopPeriod(stop) }}</span>
+                  <span class="flag-short">{{ getStopPeriod(stop).split(' ')[1] }}</span>
+                </div>
+              </div>
+
+              <!-- Platform block with logo -->
+              <div class="stop-block">
+                <img [src]="stop.logo" [alt]="stop.company + ' logo'" class="stop-logo" loading="lazy" decoding="async" width="48" height="48" />
+              </div>
+
+              <!-- Company name -->
+              <span class="stop-name">{{ stop.company }}</span>
+              <span class="short-name">{{ stop.company.split(' ')[0] }}</span>
+
+              <!-- Coin indicator for multi-role -->
+              @if (stop.roles.length > 1) {
+                <span class="coin-count">🪙 {{ stop.roles.length }} roles</span>
+              }
+            </button>
+          }
+
+          <!-- Star at the end -->
+          <div class="end-star">⭐</div>
+        </div>
+      </div>
+    } @else {
+      <div class="companies">
+        @for (stop of companies; track stop.id; let i = $index) {
+          <button class="company" type="button" [attr.aria-expanded]="isStopActive(stop)" (click)="selectStop(stop, stops.length - 1 - i)">
+            <img [src]="stop.logo" width="42" height="42" alt="" loading="lazy">
+            <span>{{ stop.company }}<small>{{ getStopPeriod(stop) }}</small></span>
           </button>
         }
-
-        <!-- Star at the end -->
-        <div class="end-star">⭐</div>
-      </div>
-    </div>
-
-    <!-- ═══════ DETAIL PANEL ═══════ -->
-    @if (activeStop && activeRole) {
-      <div class="quest-log" data-anim="fade-up">
-        <div class="quest-log-header">
-          <div class="ql-title-row">
-            <img [src]="activeStop.logo" [alt]="activeStop.company" class="ql-logo" loading="lazy" decoding="async" width="56" height="56" />
-            <div>
-              <div class="ql-company">{{ activeStop.company }}</div>
-              <div class="ql-period">{{ getStopPeriod(activeStop) }}</div>
-            </div>
-          </div>
-
-          <!-- Role tabs if multi-role -->
-          @if (activeStop.roles.length > 1) {
-            <div class="role-tabs">
-              @for (role of activeStop.roles; track role.id) {
-                <button
-                  class="role-tab"
-                  [class.active]="activeRole === role"
-                  (click)="selectRole(role)">
-                  {{ role.title }}
-                  <span class="role-tab-period">{{ role.period }}</span>
-                </button>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="quest-log-body">
-          <div class="ql-role-banner">
-            <span class="ql-role-title">{{ activeRole.title }}</span>
-            <span class="ql-location">📍 {{ activeRole.location }}</span>
-          </div>
-
-          <p class="ql-description">{{ activeRole.description }}</p>
-
-          <div class="ql-section">
-            <div class="ql-section-label">⚡ ABILITIES USED</div>
-            <div class="ql-tech-chips">
-              @for (tech of activeRole.technologies; track tech) {
-                <span class="ql-tech">{{ tech }}</span>
-              }
-            </div>
-          </div>
-
-          <div class="ql-section">
-            <div class="ql-section-label">🏆 KEY ACHIEVEMENTS</div>
-            <ul class="ql-achievements">
-              @for (ach of activeRole.achievements; track ach) {
-                <li>{{ ach }}</li>
-              }
-            </ul>
-          </div>
-        </div>
       </div>
     }
 
+    @if (activeStop && activeRole) {
+      <article class="role-detail" aria-live="polite">
+        @if (activeStop.roles.length > 1) {
+          <div class="role-tabs">
+            @for (role of activeStop.roles; track role.id) {
+              <button type="button" [attr.aria-pressed]="activeRole === role" (click)="selectRole(role)">{{ role.title }}</button>
+            }
+          </div>
+        }
+        <h3>{{ activeRole.title }}</h3>
+        <p class="period">{{ activeStop.company }} · {{ activeRole.period }} · {{ activeRole.location }}</p>
+        <p>{{ activeRole.description }}</p>
+        <ul>
+          @for (achievement of activeRole.achievements; track achievement) {
+            <li>{{ achievement }}</li>
+          }
+        </ul>
+        <div class="tags">
+          @for (tech of activeRole.technologies; track tech) { <span>{{ tech }}</span> }
+        </div>
+      </article>
+    }
   </div>
-</div>
+</section>

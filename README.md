@@ -8,11 +8,17 @@ An Angular 22 portfolio focused on backend engineering, AI agents, writing, and 
 - Deferred Three.js avatar and AI-generated platform game
 - Portfolio-aware AI chat with optional text-to-speech
 - Keyboard-accessible interactive cards and game controls
-- Professional view by default; an opt-in play mode (header 🎮 toggle) adds achievements, the experience world map, XP progress, and sounds
+- Play mode starts on with achievements, a career map, and XP progress. The header gamepad switches to a quieter view and remembers the choice. Sound effects start muted.
 - Zoneless change detection (zone.js is only loaded for unit tests)
 - Production build deployed to GitHub Pages
 
 The AI chat sends messages—and voice text when enabled—to third-party AI services. Do not submit sensitive information.
+
+## Travel journal
+
+Add an entry to [travel.data.ts](src/app/profile/travel/travel.data.ts) with the two-letter country code, for example `{code: 'NZ'}`. Include an optional `note` for a memory. List order controls the chapters, map trail and stamp numbers. Keep each country once. The existing `art` numbers select illustrations in the postcard sheet. New countries use the night landscape until you add art.
+
+The map and country label positions use [Natural Earth 1:50m data](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). Pins represent countries and the route connects story chapters.
 
 ## Requirements
 

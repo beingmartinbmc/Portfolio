@@ -1,5 +1,6 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ViewChildren, QueryList, ElementRef, NgZone, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, afterRenderEffect, ViewChild, ViewChildren, QueryList, ElementRef, NgZone, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { EXPERIENCE_ITEMS, EXPERIENCE_START_DATE, ExperienceItem } from './experience.data';
+import { PlayModeService } from '../../services/play-mode.service';
 import { AchievementsService } from '../../services/achievements.service';
 
 interface TimelineStop {
@@ -18,12 +19,14 @@ interface TimelineStop {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: []
 })
-export class ExperienceComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ExperienceComponent implements OnInit, OnDestroy {
   @ViewChild('mapTrack') mapTrack?: ElementRef<HTMLElement>;
   @ViewChildren('stopEl') stopEls?: QueryList<ElementRef<HTMLElement>>;
 
+  readonly playMode = inject(PlayModeService);
   totalExperience = '0.0';
   stops: TimelineStop[] = [];
+  companies: TimelineStop[] = [];
   activeStop: TimelineStop | null = null;
   activeRole: ExperienceItem | null = null;
   marioPosition = -1; // index of the stop Mario is at
@@ -55,34 +58,52 @@ export class ExperienceComponent implements OnInit, AfterViewInit, OnDestroy {
     private zone: NgZone,
     private achievements: AchievementsService,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) {
+    // Only the optional map needs to measure the page while scrolling.
+    afterRenderEffect(onCleanup => {
+      if (!this.playMode.enabled()) return;
+      const track = this.mapTrack?.nativeElement;
+      if (!track) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const update = () => {
+        if (reduce) {
+          this.moveMarioTo(this.marioPosition, false);
+          this.cdr.markForCheck();
+        } else {
+          this.onMapScroll();
+        }
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry?.isIntersecting) {
+          update();
+          if (!reduce) window.addEventListener('scroll', this.onMapScroll, { passive: true });
+        } else {
+          window.removeEventListener('scroll', this.onMapScroll);
+        }
+      });
+      observer.observe(track);
+      window.addEventListener('resize', update, { passive: true });
+      onCleanup(() => {
+        window.removeEventListener('scroll', this.onMapScroll);
+        observer.disconnect();
+        window.removeEventListener('resize', update);
+        cancelAnimationFrame(this.scrollFrame);
+        this.scrollFrame = 0;
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.calculateTotalExperience();
     this.buildTimeline();
     this.marioPosition = this.stops.length - 1;
-  }
-
-  ngAfterViewInit(): void {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => {
-      if (reduce) this.moveMarioTo(this.stops.length - 1, false);
-      else this.scrubMario();
-      this.cdr.markForCheck();
-    });
-    if (reduce) return;
-    this.zone.runOutsideAngular(() => {
-      window.addEventListener('scroll', this.onMapScroll, { passive: true });
-      window.addEventListener('resize', this.onMapScroll, { passive: true });
-    });
+    this.activeStop = this.stops[this.marioPosition] ?? null;
+    this.activeRole = this.activeStop?.roles[0] ?? null;
   }
 
   ngOnDestroy(): void {
     if (this.runTimer) clearTimeout(this.runTimer);
     if (this.idleTimer) clearTimeout(this.idleTimer);
-    if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame);
-    window.removeEventListener('scroll', this.onMapScroll);
-    window.removeEventListener('resize', this.onMapScroll);
   }
 
   private calculateTotalExperience(): void {
@@ -104,7 +125,7 @@ export class ExperienceComponent implements OnInit, AfterViewInit, OnDestroy {
       companyMap.get(item.company)!.push(item);
     });
 
-    this.stops = order.reverse().map(company => {
+    this.companies = order.map(company => {
       const roles = companyMap.get(company)!;
       return {
         id: company.toLowerCase().replace(/\s+/g, '-'),
@@ -114,6 +135,7 @@ export class ExperienceComponent implements OnInit, AfterViewInit, OnDestroy {
         isCurrent: roles.some(r => r.duration === 'Current')
       };
     });
+    this.stops = [...this.companies].reverse();
   }
 
   selectStop(stop: TimelineStop, idx: number): void {

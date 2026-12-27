@@ -4,12 +4,6 @@
   display: block;
 }
 
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
-}
-
 .avatar-lab-shell {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
@@ -47,8 +41,8 @@
   height: 3rem;
   border-radius: 1rem;
   background: var(--gradient-primary);
-  color: #fff;
-  font-size: 0.78rem;
+  color: var(--paper);
+  font-size: .86rem;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -284,7 +278,7 @@
 
 .user-message .message-content {
   background: var(--gradient-primary);
-  color: #fff;
+  color: var(--paper);
 }
 
 .ai-message .message-content {
@@ -365,7 +359,7 @@
 .ai-privacy-note {
   margin: -0.5rem 1.25rem 1rem;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: .86rem;
   line-height: 1.45;
 }
 

@@ -23,10 +23,9 @@ describe('ScrollXpService', () => {
 
   afterEach(() => service.ngOnDestroy());
 
-  // The 10 sections the service tracks; each is worth 10% XP.
   const SECTIONS = [
     'about', 'avatar-3d', 'skill', 'experience', 'metrics',
-    'publications', 'blogs', 'ai-quiz-game', 'education', 'operating-style',
+    'publications', 'blogs', 'travel', 'ai-quiz-game', 'education', 'operating-style',
   ];
 
   const view = (id: string) => (service as any).onSectionView(id);
@@ -36,11 +35,11 @@ describe('ScrollXpService', () => {
     expect(snapshot(service.level$)).toEqual({ level: 1, title: 'Visitor' });
   });
 
-  it('awards 10% XP per unique section viewed', () => {
+  it('awards a proportional share of XP per unique section viewed', () => {
     view('about');
-    expect(snapshot(service.xp$)).toBe(10);
+    expect(snapshot(service.xp$)).toBe(9);
     view('skill');
-    expect(snapshot(service.xp$)).toBe(20);
+    expect(snapshot(service.xp$)).toBe(18);
   });
 
   it('tracks each unique section for the explorer achievement', () => {
@@ -54,7 +53,7 @@ describe('ScrollXpService', () => {
     view('about');
     view('about');
     view('about');
-    expect(snapshot(service.xp$)).toBe(10);
+    expect(snapshot(service.xp$)).toBe(9);
   });
 
   it('ignores sections it does not track', () => {
@@ -73,10 +72,11 @@ describe('ScrollXpService', () => {
     const events: LevelUpEvent[] = [];
     service.levelUp$.subscribe(e => events.push(e));
 
-    view('about'); // 10% -> still level 1
+    view('about');
+    view('travel'); // two of eleven sections still leave the visitor at level 1
     expect(events.length).toBe(0);
 
-    view('skill'); // 20% -> Explorer
+    view('skill'); // crosses 20%
     expect(snapshot(service.level$)).toEqual({ level: 2, title: 'Explorer' });
     expect(events).toEqual([{ level: 2, title: 'Explorer' }]);
   });

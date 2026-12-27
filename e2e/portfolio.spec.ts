@@ -1,36 +1,57 @@
 import { expect, test } from '@playwright/test';
+import { TRAVEL_STAMPS } from '../src/app/profile/travel/travel.data';
 
 test('renders the portfolio immediately with optimized hero media @smoke', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Ankit Sharma/);
   await expect(page.locator('app-loader')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Backend systems');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Ankit Sharma');
 
   const portrait = page.getByAltText('Ankit Sharma');
   await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute('src', /ankit\.webp$/);
+  await expect(portrait).toHaveAttribute('src', /ankit-desk\.webp$/);
+  await expect(portrait).toHaveAttribute('srcset', /650w, .*1060w/);
+  await expect(page.locator('app-avatar-3d, app-ai-quiz-game, app-code-world')).toHaveCount(0);
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('defaults to the professional view and toggles play mode from the keyboard', async ({ page }) => {
+test('starts in play mode and remembers the keyboard toggle', async ({ page }) => {
   await page.goto('/');
-
-  await expect(page.locator('html')).not.toHaveClass(/play-mode/);
-  await expect(page.locator('app-mini-map')).toHaveCount(0);
-  await expect(page.locator('.quest-status').first()).toBeHidden();
-
   const toggle = page.getByRole('button', { name: 'Play mode' });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await toggle.focus();
-  await toggle.press('Enter');
-
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveClass(/play-mode/);
   await expect(page.locator('app-mini-map')).toHaveCount(1);
-
+  await expect(page.locator('.world-map')).toBeVisible();
+  await expect(page.locator('.quest-status').first()).toBeVisible();
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('app-mini-map, .world-map')).toHaveCount(0);
+  await expect(page.locator('.quest-status').first()).toBeHidden();
   await page.reload();
-  await expect(page.locator('html')).toHaveClass(/play-mode/);
+  await expect(page.locator('html')).not.toHaveClass(/play-mode/);
+  await page.getByRole('button', { name: /Games24x7/ }).click();
+  await expect(page.locator('.role-tabs button')).toHaveCount(2);
+});
+
+test('explores projects, skills and Code world', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View projects' }).click();
+  const project = page.locator('.quest-card').first();
+  await project.locator('summary').click();
+  await expect(project.getByRole('link')).toHaveAttribute('href', 'https://www.salesforce.com/');
+  await page.getByRole('button', { name: 'Maven Central' }).click();
+  await expect(page.locator('.powerup-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Databases' }).click();
+  await expect(page.locator('.skill-name').filter({ hasText: 'MySQL' })).toBeVisible();
+  await page.getByRole('button', { name: 'Architecture route' }).click();
+  await expect(page.locator('.arch-map')).toBeVisible();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Code world' }).click();
+  await expect(page.locator('.code-world')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.code-world')).toHaveCount(0);
 });
 
 test('exposes semantic navigation and SEO discovery files', async ({ page, request }) => {
@@ -89,4 +110,91 @@ test('pauses decorative animation while the tab is backgrounded', async ({ page 
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect.poll(playState).toBe('paused');
+});
+
+test('the travel plane arcs between pins and can change course mid-flight', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#travel');
+  const travel = page.locator('#travel');
+  const plane = travel.locator('.plane');
+  await travel.getByRole('button', { name: 'Visit China' }).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await travel.getByRole('button', { name: 'Next stop' }).click();
+  await expect(plane).toHaveClass(/flying/);
+  const {start, middle, end} = await plane.evaluate(el => {
+    const flight = el.getAnimations()[0]!;
+    flight.pause();
+    const duration = Number(flight.effect!.getTiming().duration);
+    const position = (progress: number) => {
+      flight.currentTime = duration * progress;
+      const rect = el.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    };
+    return { start: position(0), end: position(1), middle: position(.5) };
+  });
+  expect(middle.x).toBeCloseTo((start.x + end.x) / 2, 0);
+  expect(middle.y).toBeLessThan((start.y + end.y) / 2 - 10);
+  await travel.getByRole('button', { name: 'Visit India' }).click();
+  await expect(plane).toHaveClass(/westbound/);
+  await expect(plane).not.toHaveClass(/flying/);
+  const pin = await travel.getByRole('button', { name: 'Visit India' }).boundingBox();
+  const parked = await plane.boundingBox();
+  expect(parked!.x + parked!.width / 2).toBeCloseTo(pin!.x + pin!.width / 2, 0);
+  expect(parked!.y + parked!.height).toBeLessThan(pin!.y);
+});
+
+test('travel opens each postcard and awards the journal achievement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('app-travel')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Travel', exact: true }).click();
+  const travel = page.locator('#travel');
+  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  const countries = TRAVEL_STAMPS.map(stamp => names.of(stamp.code)!);
+  expect(new Set(countries).size).toBe(countries.length);
+  await expect(travel.locator('.passport button')).toHaveCount(countries.length);
+  const postcard = travel.locator('.postcard');
+  const tiles = ['0% 0%', '50% 0%', '100% 0%', '0% 50%', '50% 50%', '100% 50%', '0% 100%', '50% 100%', '100% 100%'];
+  for (const [i, {art}] of TRAVEL_STAMPS.entries()) {
+    const name = countries[i]!;
+    await expect(travel.locator('h3')).toContainText(name);
+    await expect(travel.getByRole('button', { name: 'Visit ' + name })).toHaveAttribute('aria-pressed', 'true');
+    if (art === undefined) {
+      await expect(postcard).toHaveCSS('background-image', /valley/);
+    } else {
+      await expect.poll(() => postcard.evaluate(el => getComputedStyle(el, '::before').backgroundPosition)).toBe(tiles[art]);
+    }
+    if (i < countries.length - 1) await travel.getByRole('button', { name: 'Next stop' }).click();
+  }
+  await expect(page.getByText('Globetrotter', { exact: true })).toBeVisible();
+  await travel.getByRole('button', { name: 'Start again' }).click();
+  await expect(travel.locator('h3')).toContainText(countries[0]!);
+  await travel.getByRole('button', { name: 'Previous stamp' }).click();
+  await expect(travel.locator('h3')).toContainText(countries[countries.length - 1]!);
+  await travel.getByRole('button', { name: 'World view' }).click();
+  await travel.locator('.passport').getByRole('button', { name: 'Japan' }).click();
+  await expect(travel.locator('h3')).toContainText('Japan');
+  await travel.getByRole('button', { name: 'Region view' }).click();
+  await expect(travel.getByRole('button', { name: 'Visit Indonesia' })).toBeVisible();
+  await travel.getByRole('button', { name: 'Visit Singapore' }).click();
+  await expect(travel.locator('h3')).toContainText('Singapore');
+  await expect(travel.locator('.plane')).not.toHaveClass(/flying/);
+});
+
+test('mobile menu and career map fit the narrowest layout', async ({ page }) => {
+  await page.setViewportSize({width: 320, height: 700});
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
+  await menu.click();
+  await page.getByRole('link', {name: 'Experience', exact: true}).click();
+  await expect(page.locator('.world-map')).toBeInViewport();
+  expect(await page.locator('.world-map').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await page.getByRole('button', {name: 'View experience at Games24x7'}).click();
+  await expect(page.locator('.role-tabs button')).toHaveCount(2);
+  await menu.click();
+  await page.getByRole('link', {name: 'Travel', exact: true}).click();
+  await expect(page.locator('#travel .map')).toBeInViewport();
+  await page.getByRole('button', {name: 'Visit Vietnam'}).click();
+  await expect(page.locator('#travel h3')).toContainText('Vietnam');
 });

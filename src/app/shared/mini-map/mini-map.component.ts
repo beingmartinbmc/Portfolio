@@ -8,7 +8,7 @@ import { PORTFOLIO_SECTIONS, PortfolioSection } from '../../config/portfolio-sec
   standalone: true,
   imports: [CommonModule],
   template: `
-    <nav class="mini-map" [class.mini-map--hidden]="hideMap" aria-label="Section navigator">
+    <nav class="mini-map" [class.mini-map--hidden]="hideMap" [attr.inert]="hideMap ? '' : null" aria-label="Section navigator">
       <div class="map-rail">
         @for (node of nodes; track node.id) {
           <button class="map-node"
@@ -155,7 +155,7 @@ import { PORTFOLIO_SECTIONS, PortfolioSection } from '../../config/portfolio-sec
       filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5));
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1110px), (max-height: 640px) {
       .mini-map { display: none; }
     }
   `]
@@ -216,6 +216,7 @@ export class MiniMapComponent implements OnInit, OnDestroy {
       this.hideMap = hidden;
       this.cdr.markForCheck();
     };
+    this.scrollListener();
     window.addEventListener('scroll', this.scrollListener, { passive: true });
   }
 

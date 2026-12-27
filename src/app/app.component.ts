@@ -1,4 +1,4 @@
-import {Component, ChangeDetectionStrategy, OnDestroy, NgZone, inject} from '@angular/core';
+import {Component, ChangeDetectionStrategy, OnDestroy, NgZone, inject, effect} from '@angular/core';
 import {ProfileComponent} from './profile/profile.component';
 import {AchievementToastComponent} from './shared/achievement-toast/achievement-toast.component';
 import {MiniMapComponent} from './shared/mini-map/mini-map.component';
@@ -36,11 +36,14 @@ export class AppComponent implements OnDestroy {
     zone.runOutsideAngular(() => {
       document.addEventListener('visibilitychange', this.onVisibilityChange);
     });
-    this.stageMotion.start(zone);
+    effect(onCleanup => {
+      if (!this.playMode.enabled()) return;
+      this.stageMotion.start(zone);
+      onCleanup(() => this.stageMotion.stop());
+    });
   }
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
-    this.stageMotion.stop();
   }
 }

@@ -25,7 +25,7 @@ describe('AchievementsService', () => {
 
   it('is created with all achievements locked on a first visit', () => {
     const service = makeService();
-    expect(service.getTotalCount()).toBe(12);
+    expect(service.getTotalCount()).toBe(13);
     expect(service.getUnlockedCount()).toBe(0);
   });
 

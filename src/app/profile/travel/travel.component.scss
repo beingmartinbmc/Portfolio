@@ -1,0 +1,193 @@
+.travel { background: #0d112b; }
+.journal {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 1.35rem;
+}
+.map, .story {
+  background: var(--panel);
+  border: 2px solid #434877;
+  border-radius: .9rem;
+  box-shadow: 0 6px #050720;
+  overflow: hidden;
+}
+.map {
+  position: relative;
+  background: #132651;
+  align-self: center;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(#90c1ff10 1px, transparent 1px), linear-gradient(90deg, #90c1ff10 1px, transparent 1px);
+    background-size: 8.333% 12.5%;
+    pointer-events: none;
+  }
+  > svg { width: 100%; height: 100%; }
+  image { image-rendering: pixelated; }
+  &.playing .marker::before { display: none; }
+}
+.plane {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  width: clamp(30px, 8.6cqw, 64px);
+  translate: -50% calc(-100% - clamp(15px, 3.4cqw, 26px));
+  svg { overflow: visible; filter: drop-shadow(0 3px #060d2a66); }
+  &.westbound svg { transform: scaleX(-1); }
+  .contrail { display: none; }
+  &.flying .contrail { display: block; animation: exhaust .18s steps(2) infinite; }
+}
+@keyframes exhaust {
+  to { transform: translateX(-3px); opacity: .45; }
+}
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  width: clamp(24px, 4.7cqw, 36px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--paper);
+  border: 2px solid #392635;
+  box-shadow: inset 0 2px #fff39d, 0 2px #070a25;
+  font: 400 clamp(1.1rem, 3.4cqw, 1.6rem)/1 var(--arcade);
+  &:hover { background: white; z-index: 1; }
+  &[aria-pressed=true] {
+    background: #ef4369;
+    color: white;
+    border-color: white;
+    box-shadow: 0 0 0 4px #ff437666, 0 3px #050720;
+    z-index: 1;
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 10px;
+      background: white;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+  }
+}
+.playing .marker[aria-pressed=true]:has(~ .plane:not(.flying))::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #ffdf69;
+  pointer-events: none;
+  animation: touchdown .48s ease-out both;
+}
+@keyframes touchdown {
+  to { scale: 2; opacity: 0; }
+}
+.zoom {
+  position: absolute;
+  left: .9rem;
+  bottom: .9rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid #787bad;
+  border-radius: .45rem;
+  background: #0d112bee;
+  padding: .55rem .8rem;
+  font-size: .85rem;
+  font-weight: 650;
+  &:hover { color: var(--sun); }
+}
+.story { display: flex; flex-direction: column; }
+.postcard {
+  aspect-ratio: 2.04;
+  display: grid;
+  overflow: hidden;
+  align-content: center;
+  &::before {
+    content: "";
+    aspect-ratio: 1.5;
+    width: 100%;
+    background-image: url("../../../assets/images/postcards.webp");
+    background-size: 303% auto;
+    background-position: inherit;
+  }
+  &.generic::before { display: none; }
+  image-rendering: pixelated;
+  border-bottom: 2px solid #434877;
+  &.generic { background: url("../../../assets/images/valley.webp") center bottom / cover; }
+}
+.page {
+  margin: 1.25rem 1.4rem .45rem;
+  color: var(--sun);
+  font: 400 1.25rem/1 var(--arcade);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+h3 { margin: 0 1.4rem; font-size: 1.65rem; }
+.story p { min-height: 4.8em; margin: .55rem 1.4rem 1rem; font-size: .97rem; }
+.pager {
+  display: flex;
+  gap: .75rem;
+  margin-top: auto;
+  padding: .45rem 1.4rem 1.4rem;
+  .apple-btn { min-height: 2.9rem; padding: .5rem 1rem; }
+  .apple-btn-primary { flex: 1; }
+}
+.passport {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1.8rem;
+  > span { color: #7ce0b0; font: 400 1.55rem/1.1 var(--arcade); margin-right: .35rem; }
+  button {
+    display: flex;
+    gap: .4rem;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .65rem;
+    border: 1px dashed #5e6791;
+    border-radius: .4rem;
+    background: #181c3c;
+    font-size: .86rem;
+    &:hover, &[aria-pressed=true] { border: 1px solid var(--sun); color: var(--sun); }
+  }
+}
+@media (max-width: 1160px) {
+  .journal { grid-template-columns: 1.5fr 1fr; }
+  .passport > span { width: 100%; margin-bottom: .4rem; }
+}
+@media (max-width: 940px) {
+  .journal { grid-template-columns: 1fr; }
+  .story { display: grid; grid-template-columns: 1fr 1fr; }
+  .story > div:first-child { display: contents; }
+  .postcard { grid-row: 1 / 5; width: 100%; margin: auto; }
+  .pager { grid-column: 2; }
+}
+@media (max-width: 680px) {
+  .story { display: flex; }
+  .pager { order: -1; padding: .8rem 1rem 1rem; }
+  .section-header { margin-bottom: 1.25rem; }
+  .travel { padding-block: 2.2rem; }
+  .marker[aria-pressed=true]::before { display: none; }
+  .zoom { left: .45rem; bottom: .45rem; padding: .35rem .55rem; font-size: .78rem; }
+  .passport button { flex: 1 0 7rem; justify-content: center; }
+}
+// Park on the active pin when there's too little room between neighbouring countries.
+@container (max-width: 540px) {
+  .marker ~ .plane { translate: -50% -50%; width: clamp(27px, 9cqw, 38px); }
+  .playing .marker[aria-pressed=true]:has(~ .plane:not(.flying)) {
+    color: transparent;
+    background: #151934;
+    border-color: #ff6488;
+  }
+}
+@container (max-width: 325px) {
+  .zoom { font-size: 0; gap: 0; padding: .6rem; }
+}

@@ -2,65 +2,6 @@
 
 :host { display: block; }
 
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
-}
-
-.rpg-skills-section {
-  position: relative;
-  padding: clamp(5rem, 9vw, 7rem) 0;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 16% 18%, gold(0.10) 0%, transparent 24%),
-    radial-gradient(circle at 84% 14%, red(0.06) 0%, transparent 22%),
-    radial-gradient(circle at 50% 78%, green(0.06) 0%, transparent 28%),
-    linear-gradient(180deg, rgba(9, 9, 26, 0.98) 0%, rgba(14, 14, 34, 0.94) 48%, rgba(9, 9, 26, 0.98) 100%);
-}
-
-.rpg-container {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-/* ── Header ──────────────────────────────────────────── */
-.section-header {
-  text-align: center;
-  margin-bottom: 3.5rem;
-}
-
-.section-kicker {
-  display: inline-block;
-  font-family: var(--font-pixel);
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--accent-color);
-  margin-bottom: 0.75rem;
-}
-
-.section-title {
-  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
-  font-weight: 800;
-  background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 30%, #f59e0b 55%, #ef4444 80%, #fde68a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin: 0 0 0.5rem;
-  letter-spacing: -0.04em;
-  line-height: 1.08;
-}
-
-.section-subtitle {
-  font-size: 0.88rem;
-  color: var(--text-tertiary);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0;
-}
-
 /* ── HUD stats ───────────────────────────────────────── */
 .skills-hud {
   display: grid;
@@ -87,9 +28,7 @@
 }
 
 .hud-value {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 800;
+  font: 400 2.25rem/1 var(--arcade);
   color: #fef3c7;
 }
 
@@ -97,7 +36,7 @@
 .skills-controls {
   margin-top: 1rem;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .system-mode-toggle {
@@ -109,7 +48,7 @@
   border-radius: 24px;
   background: linear-gradient(135deg, rgba(9, 9, 26, 0.9), rgba(19, 19, 46, 0.72));
   color: rgba(253, 230, 138, 0.80);
-  font-size: 0.78rem;
+  font-size: .9rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -227,28 +166,6 @@
     &::before { background: linear-gradient(90deg, white(0.2), white(0.08)); }
   }
 
-  &--flow {
-    border-color: rgba(76, 175, 80, 0.35);
-    box-shadow: 0 0 16px rgba(76, 175, 80, 0.08);
-  }
-}
-
-/* ── Flow badge ──────────────────────────────────────── */
-.flow-badge {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: rgba(76, 175, 80, 0.9);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
 }
 
 /* ── Card top row ────────────────────────────────────── */
@@ -261,7 +178,7 @@
 
 .level-tag {
   font-family: var(--font-pixel);
-  font-size: 0.5rem;
+  font-size: .72rem;
   letter-spacing: 0.12em;
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
@@ -281,7 +198,7 @@
 
   &--supporting {
     background: white(0.05);
-    color: white(0.45);
+    color: var(--muted);
     border: 1px solid white(0.1);
   }
 }
@@ -303,7 +220,7 @@
 }
 
 .skill-tooltip {
-  font-size: 0.78rem;
+  font-size: .9rem;
   color: var(--text-tertiary);
   margin: 0 0 0.75rem;
   line-height: 1.4;
@@ -657,8 +574,6 @@
 
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 768px) {
-  .rpg-skills-section { padding: 4rem 0; }
-  .section-title { font-size: 2.4rem; }
   .skills-hud { grid-template-columns: repeat(2, 1fr); }
   .skill-card-grid { grid-template-columns: 1fr 1fr; }
 
@@ -676,13 +591,11 @@
 }
 
 @media (max-width: 480px) {
-  .rpg-skills-section { padding: 3.5rem 0; }
-  .section-title { font-size: 2rem; }
-  .skills-hud { grid-template-columns: 1fr; }
+
   .skill-card-grid { grid-template-columns: 1fr; }
 
   .arch-layer-role { display: none; }
   .arch-layer { padding: 0.95rem 1rem 1rem 1.25rem; }
   .arch-node { padding: 0.45rem 0.65rem; }
-  .arch-node-name { font-size: 0.78rem; }
+  .arch-node-name { font-size: .9rem; }
 }

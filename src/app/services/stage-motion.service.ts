@@ -5,7 +5,6 @@ export const STAGE_REACTIVE_SELECTOR = [
   '.quest-card',
   '.side-quest-card',
   '.powerup-card',
-  '.focus-card',
   '.scroll-card',
   '.level-card',
   '.skill-card',
@@ -13,18 +12,15 @@ export const STAGE_REACTIVE_SELECTOR = [
   '.principle-card',
   '.hud-card',
   '.metric-card',
-  '.metric-panel',
   '.arch-layer',
   '.map-stop',
-  '.bio-panel',
-  '.quest-panel',
 ].join(',');
 
 @Injectable({ providedIn: 'root' })
 export class StageMotionService {
   private started = false;
   private tiltTarget: HTMLElement | null = null;
-  private spotTargets: HTMLElement[] = [];
+  private light: HTMLElement | null = null;
   private frame = 0;
   private scrollIdle = 0;
 
@@ -72,18 +68,10 @@ export class StageMotionService {
   /** Pointer left the window: no pointermove will follow to un-tilt the last card. */
   private readonly onLeave = (): void => this.clearTilt();
 
-  /**
-   * The light and the hero title are the only readers. Set the vars on them, not on <html>:
-   * an inherited custom property on the root restyles the whole document on every pointermove.
-   */
   private setSpot(x: string, y: string): void {
-    if (!this.spotTargets[0]?.isConnected) {
-      this.spotTargets = Array.from(document.querySelectorAll<HTMLElement>('.stage-light, .hero-title'));
-    }
-    for (const el of this.spotTargets) {
-      el.style.setProperty('--spot-x', x);
-      el.style.setProperty('--spot-y', y);
-    }
+    if (!this.light?.isConnected) this.light = document.querySelector('.stage-light');
+    this.light?.style.setProperty('--spot-x', x);
+    this.light?.style.setProperty('--spot-y', y);
   }
 
   start(zone: NgZone): void {
@@ -101,6 +89,7 @@ export class StageMotionService {
   stop(): void {
     if (!this.started) return;
     this.started = false;
+    this.light = null;
     document.removeEventListener('pointermove', this.onPointer);
     document.documentElement.removeEventListener('pointerleave', this.onLeave);
     window.removeEventListener('scroll', this.onScroll);

@@ -1,289 +1,39 @@
-<div class="apple-section" id="publications">
+<section class="apple-section" id="publications">
   <div class="apple-container">
-
-    <!-- ══════════════════ MAIN QUESTS ══════════════════ -->
-    <div class="section-header quest-header" data-anim="fade-up">
-      <div class="quest-world-label"><span class="pro-only">SELECTED WORK</span><span class="play-only">⚔ WORLD MAP</span></div>
-      <h2 class="section-title quest-title" data-text-reveal><span class="pro-only">Selected Work</span><span class="play-only">Main Quests</span></h2>
-      <p class="section-subtitle"><span class="pro-only">Production systems I designed, built, or own.</span><span class="play-only">Real systems. Real scale. Mission logs from the field.</span></p>
+    <div class="section-header">
+      <div class="eyebrow">Projects</div>
+      <h2 class="section-title"><span class="pro-only">Selected work</span><span class="play-only">Main quests</span></h2>
+      <p class="section-subtitle">Open a project to see what I built and the tools I used.</p>
     </div>
-
-    <div class="pro-projects-grid" data-stagger="150">
-
-      <div class="pro-project-card quest-card salesforce-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-salesforce" [href]="companyLinks.salesforce" target="_blank" rel="noopener">
-              <span class="world-icon">☁️</span> Salesforce
-            </a>
-            <span class="quest-platform">Telephony</span>
-          </div>
-          <div class="play-only quest-status">ACTIVE QUEST ⚔</div>
-          <h3 class="quest-name">SIP/PSTN Telephony Platform</h3>
-          <p class="quest-tagline">Architecture and on-call for 50K+ concurrent sessions</p>
-          <p class="pro-card-desc">
-            Drive architecture and on-call operations for a Go-based SIP/PSTN telephony platform, alongside Kafka and AWS
-            event-processing services that handle 10K+ events/sec with sub-200ms P99 latency.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Go</span><span>SIP</span><span>PSTN</span><span>Kafka</span><span>AWS</span><span>Observability</span>
+    <div class="quest-grid">
+      @for (project of workProjects; track project.title) {
+        <details class="quest-card {{ project.key }}-card">
+          <summary class="disclosure">
+            <span class="quest-info">
+              <span class="quest-company">{{ project.company }}
+                <span class="quest-status play-only">{{ project.key === 'salesforce' ? 'Active' : 'Cleared' }}</span>
+              </span>
+              <strong>{{ project.title }}</strong>
+              <span class="reward">{{ project.impact }}</span>
+            </span>
+          </summary>
+          <div class="quest-body">
+            <p>{{ project.description }}</p>
+            <div class="tags">
+              @for (skill of project.stack; track skill) { <span>{{ skill }}</span> }
             </div>
+            <a class="world-{{ project.key }}" [href]="companyLinks[project.key]" target="_blank" rel="noopener">{{ project.company }} ↗</a>
           </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip legendary">💎 50K+ concurrent sessions</span>
-              <span class="reward-chip">⭐ 10K+ events/sec</span>
-              <span class="reward-chip">🪙 Sub-200ms P99</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card salesforce-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-salesforce" [href]="companyLinks.salesforce" target="_blank" rel="noopener">
-              <span class="world-icon">☁️</span> Salesforce
-            </a>
-            <span class="quest-platform">Enterprise AI</span>
-          </div>
-          <div class="play-only quest-status">ACTIVE QUEST ⚔</div>
-          <h3 class="quest-name">AI Support Automation Bot</h3>
-          <p class="quest-tagline">LLM-driven Slack bot for internal support</p>
-          <p class="pro-card-desc">
-            Built an LLM-driven Slack bot in Java and Spring Boot that gathers approved operational context, grounds
-            responses with retrieval, and now automates 65% of internal support workflows.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Java</span><span>Spring Boot</span><span>RAG</span><span>Tool Calling</span><span>Evaluation</span><span>Guardrails</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 65% workflows automated</span>
-              <span class="reward-chip">⭐ Grounded answers</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card games-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-games" [href]="companyLinks.games24x7" target="_blank" rel="noopener">
-              <span class="world-icon">🎮</span> Games24x7
-            </a>
-            <span class="quest-platform">My11Circle · RummyCircle</span>
-          </div>
-          <div class="play-only quest-status">MISSION CLEARED ✓</div>
-          <h3 class="quest-name">Automated KYC Platform</h3>
-          <p class="quest-tagline">Identity verification at scale — built from scratch</p>
-          <p class="pro-card-desc">
-            Manual identity checks were slow, error-prone, and couldn't keep up with onboarding volume.
-            Built an automated identity verification pipeline with document validation, OCR extraction, and
-            asynchronous processing, then scaled a Partial KYC flow that lifted onboarding conversion by 40%.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Java</span><span>Spring WebFlux</span><span>Kafka</span><span>Redis</span><span>AWS Textract</span><span>OCR</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 +40% conversion</span>
-              <span class="reward-chip">⭐ 100K+ daily users</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card games-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-games" [href]="companyLinks.games24x7" target="_blank" rel="noopener">
-              <span class="world-icon">🎮</span> Games24x7
-            </a>
-            <span class="quest-platform">My11Circle · RummyCircle</span>
-          </div>
-          <div class="play-only quest-status">MISSION CLEARED ✓</div>
-          <h3 class="quest-name">Risk Rule Engine</h3>
-          <p class="quest-tagline">Real-time fraud detection powered by ML + graph analysis</p>
-          <p class="pro-card-desc">
-            Agents manually sifted through logs to investigate fraud — static JBPM rules needed dev cycles for every change.
-            Built a real-time rule engine combining event streams, ML scoring, and graph analysis — replacing manual
-            processes with configurable, self-service detection.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Java 21</span><span>Kafka</span><span>Redis</span><span>SageMaker</span><span>Neptune DB</span><span>Gremlin</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 12% → 2% false negatives</span>
-              <span class="reward-chip">⭐ 2M+ daily transactions</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card games-card boss-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-games" [href]="companyLinks.games24x7" target="_blank" rel="noopener">
-              <span class="world-icon">🎮</span> Games24x7
-            </a>
-            <span class="quest-platform">My11Circle</span>
-          </div>
-          <div class="play-only quest-status boss-status">👾 BOSS BATTLE CLEARED</div>
-          <h3 class="quest-name">Fantasy Autoscaler</h3>
-          <p class="quest-tagline">ML-powered predictive autoscaling for IPL-level traffic</p>
-          <p class="pro-card-desc">
-            IPL traffic spikes were unpredictable and crashed infrastructure during peak moments.
-            Built a predictive autoscaler combining Kubernetes HPA and AWS ASG with load forecasting,
-            pre-scaling infrastructure ahead of major seasonal traffic spikes.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Kubernetes</span><span>AWS ASG</span><span>ML</span><span>Grafana</span><span>Prometheus</span><span>Java</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip legendary">💎 Seasonal scale</span>
-              <span class="reward-chip legendary">🏆 Proactive capacity</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card games-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-games" [href]="companyLinks.games24x7" target="_blank" rel="noopener">
-              <span class="world-icon">🎮</span> Games24x7
-            </a>
-            <span class="quest-platform">My11Circle · RummyCircle</span>
-          </div>
-          <div class="play-only quest-status">MISSION CLEARED ✓</div>
-          <h3 class="quest-name">Mobile Single Sign-On</h3>
-          <p class="quest-tagline">Frictionless mobile-first user onboarding</p>
-          <p class="pro-card-desc">
-            Traditional email + password registration caused high drop-off and fragmented sessions across platforms.
-            Replaced it with a mobile-number OTP-based single sign-on flow — dramatically reducing onboarding friction
-            and improving user conversion across both gaming platforms with seamless session management.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Java</span><span>Spring Security</span><span>Redis</span><span>OTP</span><span>JWT</span><span>Microservices</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 2 platforms</span>
-              <span class="reward-chip">⭐ Mobile-first auth</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card walmart-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-walmart" [href]="companyLinks.walmart" target="_blank" rel="noopener">
-              <span class="world-icon">🏪</span> Walmart
-            </a>
-            <span class="quest-platform">Stores</span>
-          </div>
-          <div class="play-only quest-status">MISSION CLEARED ✓</div>
-          <h3 class="quest-name">Annual Enrollment</h3>
-          <p class="quest-tagline">Self-service benefits enrollment for US associates</p>
-          <p class="pro-card-desc">
-            Built an end-to-end, self-service benefits enrollment workflow with eligibility checks for US associates,
-            increasing completion rates by 65%.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>React</span><span>Node.js</span><span>CI/CD</span><span>Jenkins</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 +65% completion</span>
-              <span class="reward-chip">⭐ US-wide rollout</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pro-project-card quest-card extramarks-card" data-anim="fade-up">
-        <div class="quest-rank-bar"></div>
-        <div class="quest-inner">
-          <div class="quest-header-row">
-            <a class="world-badge world-extramarks" [href]="companyLinks.extramarks" target="_blank" rel="noopener">
-              <span class="world-icon">📚</span> Extramarks
-            </a>
-            <span class="quest-platform">K-12 Learning</span>
-          </div>
-          <div class="play-only quest-status">MISSION CLEARED ✓</div>
-          <h3 class="quest-name">Personalized K-12 Courses</h3>
-          <p class="quest-tagline">Modular course purchasing for students</p>
-          <p class="pro-card-desc">
-            Students were forced to buy entire curriculums even when they needed just one subject.
-            Enabled granular subject-level purchasing — breaking the monolithic course structure into flexible,
-            affordable modules and building a personalized K-12 learning experience with fine-grained content access.
-          </p>
-          <div class="abilities-row">
-            <span class="abilities-label"><span class="pro-only">STACK</span><span class="play-only">⚡ ABILITIES USED</span></span>
-            <div class="ability-chips">
-              <span>Node.js</span><span>MongoDB</span><span>Redis</span>
-            </div>
-          </div>
-          <div class="rewards-row">
-            <span class="rewards-label"><span class="pro-only">IMPACT</span><span class="play-only">🏆 REWARDS EARNED</span></span>
-            <div class="reward-chips">
-              <span class="reward-chip">🪙 +43% adoption</span>
-              <span class="reward-chip">⭐ −20% support tickets</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
+        </details>
+      }
     </div>
-
-    <!-- ══════════════════ SIDE QUESTS ══════════════════ -->
-    <div class="section-header quest-header" data-anim="fade-up" style="margin-top: 6rem;">
-      <div class="quest-world-label"><span class="pro-only">SIDE PROJECTS</span><span class="play-only">🎮 SIDE QUESTS</span></div>
-      <h2 class="section-title quest-title" data-text-reveal>Side Projects &amp; AI Experiments</h2>
-      <p class="section-subtitle">Passion builds. Shipped for fun, learning, and the love of craft.</p>
+    <div class="section-header">
+      <div class="eyebrow"><span class="pro-only">Experiments</span><span class="play-only">Side quests</span></div>
+      <h2 class="section-title">Side projects</h2>
     </div>
+    <div class="projects-grid side-quests-grid">
 
-    <div class="projects-grid side-quests-grid" data-stagger="150">
-
-      <div class="project-card side-quest-card algo-card" data-anim="fade-up">
+      <div class="project-card side-quest-card algo-card">
         <a [href]="projectLinks.algorithmVisualizer" target="_blank" rel="noopener" class="game-screen-link">
           <div class="game-screen algo-screen">
             <div class="screen-scanlines"></div>
@@ -302,10 +52,8 @@
             <span class="sq-xp play-only">+500 XP</span>
           </div>
           <h3 class="sq-title">Algorithm Visualizer</h3>
-          <p class="card-text">
-            A DSA visualizer with step-by-step animation and audio effects that makes learning algorithms fun. Covers sorting, graph/tree/trie traversals, balanced trees, and backtracking solvers. Includes gamified challenges like pathfinding battles and Fibonacci puzzles.
-          </p>
-          <div class="sq-tech-row">
+          <p class="card-text">Trace sorting, tree and graph traversals, or backtracking one step at a time. Try a pathfinding battle or solve a Fibonacci puzzle.</p>
+          <div class="tags">
             <span class="tech-badge">JavaScript</span>
             <span class="tech-badge">React</span>
             <span class="tech-badge">Tailwind</span>
@@ -313,13 +61,13 @@
           </div>
           <div class="sq-action">
             <a [href]="projectLinks.algorithmVisualizer" class="game-btn game-btn-primary" target="_blank" rel="noopener">
-              ▶&nbsp; Play Demo
+              ▶&nbsp; Open app
             </a>
           </div>
         </div>
       </div>
 
-      <div class="project-card side-quest-card divine-card" data-anim="fade-up">
+      <div class="project-card side-quest-card divine-card">
         <a [href]="projectLinks.religiousGpt" target="_blank" rel="noopener" class="game-screen-link">
           <div class="game-screen divine-screen">
             <div class="screen-scanlines"></div>
@@ -338,10 +86,8 @@
             <span class="sq-xp play-only">+750 XP</span>
           </div>
           <h3 class="sq-title">Religious GPT</h3>
-          <p class="card-text">
-            Learn religion in an AI way. Ask questions, explore teachings, and gain wisdom from the world's most revered scriptures — The Bhagavad Gita, The Vedas, The Holy Quran, The Holy Bible, The Guru Granth Sahib, The Tripitaka, and more.
-          </p>
-          <div class="sq-tech-row">
+          <p class="card-text">Explore teachings from the Gita, Quran, Bible and other scriptures through a conversational interface.</p>
+          <div class="tags">
             <span class="tech-badge">React</span>
             <span class="tech-badge">Node.js</span>
             <span class="tech-badge">GPT-4.1</span>
@@ -349,13 +95,13 @@
           </div>
           <div class="sq-action">
             <a [href]="projectLinks.religiousGpt" class="game-btn game-btn-primary" target="_blank" rel="noopener">
-              ▶&nbsp; Play Demo
+              ▶&nbsp; Open app
             </a>
           </div>
         </div>
       </div>
 
-      <div class="project-card side-quest-card datesense-card" data-anim="fade-up">
+      <div class="project-card side-quest-card datesense-card">
         <a [href]="projectLinks.dateSense" target="_blank" rel="noopener" class="game-screen-link">
           <div class="game-screen datesense-screen">
             <div class="screen-scanlines"></div>
@@ -374,10 +120,8 @@
             <span class="sq-xp play-only">+800 XP</span>
           </div>
           <h3 class="sq-title">DateSense</h3>
-          <p class="card-text">
-            An AI-powered dating conversation analysis tool that processes chat screenshots to predict attraction probability, ghosting risk, and overall conversation health. Detects potential scam or manipulative patterns through GPT-4.1 Nano.
-          </p>
-          <div class="sq-tech-row">
+          <p class="card-text">Upload chat screenshots to look for signs of interest, ghosting or potential scams in a dating conversation.</p>
+          <div class="tags">
             <span class="tech-badge">Angular</span>
             <span class="tech-badge">GPT-4.1 Nano</span>
             <span class="tech-badge">OCR</span>
@@ -385,7 +129,7 @@
           </div>
           <div class="sq-action">
             <a [href]="projectLinks.dateSense" class="game-btn game-btn-primary" target="_blank" rel="noopener">
-              ▶&nbsp; Play Demo
+              ▶&nbsp; Open app
             </a>
           </div>
         </div>
@@ -394,49 +138,31 @@
     </div>
   </div>
 
-  <!-- ══════════════════ POWER-UPS / OPEN SOURCE ══════════════════ -->
-  <div class="apple-container" id="open-source" style="margin-top: 6rem;">
-    <div class="section-header quest-header" data-anim="fade-up">
-      <div class="quest-world-label"><span class="pro-only">OPEN SOURCE</span><span class="play-only">📦 ITEM SHOP</span></div>
-      <h2 class="section-title quest-title" data-text-reveal><span class="pro-only">Open Source</span><span class="play-only">Open Source Power-Ups</span></h2>
-      <p class="section-subtitle"><span class="pro-only">Packages and developer tools on npm and Maven Central.</span><span class="play-only">Free collectibles. Pick up and drop into your stack.</span></p>
+  <div class="apple-container" id="open-source">
+    <div class="section-header">
+      <div class="eyebrow"><span class="pro-only">Packages</span><span class="play-only">Item shop</span></div>
+      <h2 class="section-title">Open source<span class="play-only"> power-ups</span></h2>
     </div>
-
-    <!-- Category Filters styled as game-menu tabs -->
-    <div class="shop-filters" data-anim="fade-up" data-delay="100">
-      @for (category of availableCategories; track category; let i = $index) {
-        <button
-          class="shop-filter-btn"
-          [class.active]="selectedCategory === category"
-          (click)="filterByCategory(category)"
-          [attr.data-aos-delay]="(i + 1) * 100">
-          {{ category }}
-        </button>
+    <div class="filters" role="group" aria-label="Filter open source projects">
+      @for (category of availableCategories; track category) {
+        <button type="button" [attr.aria-pressed]="selectedCategory === category" (click)="filterByCategory(category)">{{ category }}</button>
       }
     </div>
-
-    <div class="open-source-grid powerup-grid">
-      @for (project of filteredProjects; track project; let i = $index) {
-        <div
-          class="open-source-card powerup-card"
-          [attr.data-delay]="(i + 1) * 100"
-          data-anim="fade-up">
-          <div class="powerup-top">
-            <div class="powerup-icon-wrap">
-              <span class="powerup-icon">{{ project.category === 'NPM' ? '📦' : project.category === 'Maven Central' ? '☕' : '⭐' }}</span>
-            </div>
-            <div class="powerup-category">{{ project.category }}</div>
+    <div class="powerup-grid">
+      @for (project of filteredProjects; track project.id) {
+        <details class="powerup-card">
+          <summary class="disclosure">
+            <span>
+              <strong>{{ project.title }}</strong>
+              <span>{{ project.tagline }}</span>
+            </span>
+          </summary>
+          <div class="quest-body">
+            <p>{{ project.description }}</p>
+            <a [href]="project.link" target="_blank" rel="noopener">{{ project.linkText }} ↗</a>
           </div>
-          <div class="card-body powerup-body">
-            <h3 class="powerup-name">{{ project.title }}</h3>
-            <p class="powerup-tagline">{{ project.tagline }}</p>
-            <p class="card-text powerup-desc">{{ project.description }}</p>
-            <a [href]="project.link" class="game-btn game-btn-secondary powerup-btn" target="_blank" rel="noopener">
-              ⬇&nbsp; {{ project.linkText }}
-            </a>
-          </div>
-        </div>
+        </details>
       }
     </div>
   </div>
-</div>
+</section>

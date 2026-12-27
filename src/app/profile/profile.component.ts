@@ -9,6 +9,7 @@ import {ExperienceComponent} from './experience/experience.component';
 import {SkillsComponent} from './skills/skills.component';
 import {PublicationsComponent} from './publications/publications.component';
 import {AiQuizGameComponent} from './ai-quiz-game/ai-quiz-game.component';
+import {TravelComponent} from './travel/travel.component';
 import {BlogComponent} from './blog/blog.component';
 import {Avatar3dComponent} from './avatar-3d/avatar-3d.component';
 import {MetricsDashboardComponent} from './metrics-dashboard/metrics-dashboard.component';
@@ -32,6 +33,7 @@ import {MetricsDashboardComponent} from './metrics-dashboard/metrics-dashboard.c
     PublicationsComponent,
     AiQuizGameComponent,
     BlogComponent,
+    TravelComponent,
     MetricsDashboardComponent
   ]
 })

@@ -3,31 +3,6 @@
 :host { display: block; }
 
 /* ── Section header ──────────────────────────────────── */
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
-}
-
-.section-title {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
-  font-weight: 800;
-  line-height: 1.2;
-  padding-block: 0.1em;
-  background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 35%, #f59e0b 60%, #ef4444 85%, #fde68a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.04em;
-  margin-bottom: 0.5rem;
-}
-
-.section-subtitle {
-  font-size: 0.88rem;
-  color: var(--text-tertiary);
-}
-
-/* ── Scroll grid ─────────────────────────────────────── */
 .scroll-grid {
   margin-top: 2rem;
   display: grid;
@@ -83,8 +58,8 @@
 
 .scroll-badge {
   font-family: var(--font-pixel);
-  font-size: 0.42rem;
-  letter-spacing: 0.14em;
+  font-size: .76rem;
+  letter-spacing: .07em;
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
   background: gold(0.12);
@@ -93,7 +68,7 @@
 }
 
 .scroll-origin {
-  font-size: 0.78rem;
+  font-size: .86rem;
   color: var(--text-muted);
 }
 
@@ -133,7 +108,7 @@
 
 .scroll-xp {
   font-family: var(--font-pixel);
-  font-size: 0.45rem;
+  font-size: .76rem;
   letter-spacing: 0.08em;
   color: #22c55e;
   text-shadow: 0 0 6px green(0.30);
@@ -141,7 +116,7 @@
 
 .scroll-action {
   font-family: var(--font-pixel);
-  font-size: 0.45rem;
+  font-size: .76rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
   transition: color 200ms ease;

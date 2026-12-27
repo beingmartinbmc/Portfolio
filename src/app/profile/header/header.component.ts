@@ -1,5 +1,5 @@
 import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject} from '@angular/core';
-import {CommonModule} from '@angular/common';
+import {CONTACT_LINKS} from '../../config/profile-links';
 import {ScrollXpService} from '../../services/scroll-xp.service';
 import {PlayModeService} from '../../services/play-mode.service';
 import {CodeWorldComponent} from '../code-world/code-world.component';
@@ -7,25 +7,33 @@ import {Subscription} from 'rxjs';
 
 @Component({
   selector: 'app-header',
+  host: {'(keydown.escape)': 'dismissMenus()'},
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CodeWorldComponent]
+  imports: [CodeWorldComponent]
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   /** In page order. Impact and Education have no link, so the nearest link above them stays lit. */
   readonly navLinks = [
     {id: 'about', label: 'About'},
-    {id: 'experience', label: 'Work'},
+    {id: 'experience', label: 'Experience'},
     {id: 'publications', label: 'Projects'},
     {id: 'skill', label: 'Skills'},
     {id: 'blogs', label: 'Writing'},
+    {id: 'travel', label: 'Travel'},
+  ] as const;
+  readonly extraLinks = [
+    {id: 'open-source', label: 'Open source'},
     {id: 'avatar-3d', label: 'AI Twin'},
+    {id: 'education', label: 'Education'},
     {id: 'operating-style', label: 'Approach'},
     {id: 'ai-quiz-game', label: 'Game'},
   ] as const;
 
+  readonly email = CONTACT_LINKS.email;
+  moreOpen = false;
   readonly playMode = inject(PlayModeService);
   isScrolled = false;
   isMenuOpen = false;
@@ -36,6 +44,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   levelNum = 1;
   activeSection = '';
 
+  private readonly desktop = window.matchMedia('(min-width: 981px)');
+  private readonly onBreakpoint = () => {
+    this.dismissMenus();
+    this.cdr.markForCheck();
+  };
   private subs: Subscription[] = [];
   private scrollFrame: number | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | null = null;
@@ -55,6 +68,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     window.addEventListener('scroll', this.scrollHandler, { passive: true });
+    this.desktop.addEventListener('change', this.onBreakpoint);
     this.onWindowScroll();
     this.subs.push(
       this.scrollXp.xp$.subscribe(xp => { this.xpPercent = xp; this.cdr.markForCheck(); }),
@@ -67,6 +81,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dismissMenus();
+    this.desktop.removeEventListener('change', this.onBreakpoint);
     window.removeEventListener('scroll', this.scrollHandler);
     if (this.scrollFrame !== null) cancelAnimationFrame(this.scrollFrame);
     if (this.holdTimer) clearTimeout(this.holdTimer);
@@ -103,13 +119,25 @@ export class HeaderComponent implements OnInit, OnDestroy {
     for (const {id} of this.navLinks) {
       const el = document.getElementById(id);
       if (!el) continue;
-      const top = el.getBoundingClientRect().top + (window.scrollY || scrollPosition);
-      if (top <= marker) current = id;
+      if (el.getBoundingClientRect().top + (window.scrollY || scrollPosition) > marker) break;
+      current = id;
     }
     return current;
   }
 
+  closeMoreOnExit(event: FocusEvent): void {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) {
+      this.moreOpen = false;
+    }
+  }
+
+  dismissMenus(): void {
+    this.moreOpen = false;
+    if (this.isMenuOpen) this.closeMenu();
+  }
+
   openCodeWorld(): void {
+    this.moreOpen = false;
     if (this.isMenuOpen) this.closeMenu();
     this.codeWorldOpen = true;
     document.body.style.overflow = 'hidden';
@@ -128,28 +156,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleMenu() {
-    this.isMenuOpen = !this.isMenuOpen;
-
     if (this.isMenuOpen) {
-      const scrollY = window.scrollY;
-      document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-      document.body.style.height = '100%';
-      document.body.classList.add('menu-open');
-    } else {
-      const scrollY = document.body.style.top;
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      document.body.style.height = '';
-      document.body.classList.remove('menu-open');
-      if (scrollY) {
-        window.scrollTo(0, parseInt(scrollY || '0') * -1);
-      }
+      this.closeMenu();
+      return;
     }
+    this.isMenuOpen = true;
+    const scrollY = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+    document.body.style.height = '100%';
+    document.body.classList.add('menu-open');
   }
 
   closeMenu() {
@@ -168,6 +186,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onNavLinkClick(event?: Event, sectionId?: string) {
     event?.preventDefault();
+    this.moreOpen = false;
     if (this.isMenuOpen) {
       this.closeMenu();
     }

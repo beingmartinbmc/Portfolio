@@ -1,31 +1,11 @@
-@use 'shared' as *;
-
-:host {
-  display: block;
-}
-
-.portfolio-shell {
-  position: relative;
-  overflow-x: clip;
-  overflow-y: visible;
-}
-
-.portfolio-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 24%, gold(0.08), transparent 22%),
-    radial-gradient(circle at 85% 18%, red(0.06), transparent 22%),
-    radial-gradient(circle at 50% 72%, green(0.05), transparent 24%);
-}
-
+:host { display: block; }
+.portfolio-shell { overflow-x: clip; }
 .deferred-section-placeholder {
-  min-height: 18rem;
+  min-height: 52rem;
   display: grid;
   place-items: center;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  text-align: center;
+  color: var(--muted);
+}
+@media (max-width: 960px) {
+  .deferred-section-placeholder { min-height: 76rem; }
 }

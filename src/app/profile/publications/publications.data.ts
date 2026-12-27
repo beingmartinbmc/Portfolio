@@ -93,3 +93,54 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     linkText: 'View on NPM'
   }
 ];
+
+export const WORK_PROJECTS = [
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'SIP/PSTN Telephony Platform',
+    impact: '50K+ concurrent sessions',
+    description: 'I run a Go-based SIP/PSTN platform and its on-call rotation. Kafka and AWS services handle over 10K events per second with P99 latency below 200 ms.',
+    stack: ['Go', 'SIP', 'PSTN', 'Kafka', 'AWS', 'Observability']
+  },
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'AI Support Automation Bot',
+    impact: '65% workflows automated',
+    description: 'I built a Slack bot in Java and Spring Boot that retrieves approved operational data to answer internal support questions.',
+    stack: ['Java', 'Spring Boot', 'RAG', 'Tool Calling', 'Evaluation', 'Guardrails']
+  },
+  {
+    company: 'Games24x7', key: 'games24x7', title: 'Automated KYC Platform',
+    impact: '40% higher conversion',
+    description: 'I replaced manual document checks with an asynchronous OCR and validation pipeline, then scaled partial KYC to over 100K daily users.',
+    stack: ['Java', 'Spring WebFlux', 'Kafka', 'Redis', 'AWS Textract', 'OCR']
+  },
+  {
+    company: 'Games24x7', key: 'games24x7', title: 'Risk Rule Engine',
+    impact: '12% to 2% false negatives',
+    description: 'The fraud team can now adjust detection rules without a code release. Event streams, machine learning and graph analysis flag risk across more than two million daily transactions.',
+    stack: ['Java 21', 'Kafka', 'Redis', 'SageMaker', 'Neptune DB', 'Gremlin']
+  },
+  {
+    company: 'Games24x7', key: 'games24x7', title: 'Fantasy Autoscaler',
+    impact: 'Ahead of IPL traffic spikes',
+    description: 'I combined load forecasts with Kubernetes and AWS autoscaling so My11Circle could add capacity before major cricket matches.',
+    stack: ['Kubernetes', 'AWS ASG', 'ML', 'Grafana', 'Prometheus', 'Java']
+  },
+  {
+    company: 'Games24x7', key: 'games24x7', title: 'Mobile Single Sign-On',
+    impact: 'Two gaming platforms',
+    description: 'I replaced email and password registration with a mobile OTP flow and shared sessions across RummyCircle and My11Circle.',
+    stack: ['Java', 'Spring Security', 'Redis', 'OTP', 'JWT', 'Microservices']
+  },
+  {
+    company: 'Walmart', key: 'walmart', title: 'Annual Enrollment',
+    impact: '65% higher completion',
+    description: 'I built a self-service benefits enrollment workflow with eligibility checks for Walmart associates across the US.',
+    stack: ['React', 'Node.js', 'CI/CD', 'Jenkins']
+  },
+  {
+    company: 'Extramarks', key: 'extramarks', title: 'Personalized K-12 Courses',
+    impact: '43% growth in adoption',
+    description: 'Students can buy individual subjects instead of a full curriculum. The new purchasing flow also cut support tickets by 20%.',
+    stack: ['Node.js', 'MongoDB', 'Redis']
+  }
+] as const;

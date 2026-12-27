@@ -3,31 +3,6 @@
 :host { display: block; }
 
 /* ── Section header ──────────────────────────────────── */
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(0.6rem);
-}
-
-.section-title {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
-  font-weight: 800;
-  line-height: 1.2;
-  padding-block: 0.1em;
-  background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 35%, #f59e0b 60%, #ef4444 85%, #fde68a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.04em;
-  margin-bottom: 0.5rem;
-}
-
-.section-subtitle {
-  font-size: 0.88rem;
-  color: var(--text-tertiary);
-}
-
-/* ── Training grid ───────────────────────────────────── */
 .training-grid {
   margin-top: 2rem;
   display: grid;
@@ -67,7 +42,7 @@
 
 .level-number {
   font-family: var(--font-pixel);
-  font-size: 0.55rem;
+  font-size: .76rem;
   letter-spacing: 0.12em;
   color: var(--primary-color);
   text-shadow: 0 0 8px gold(0.30);
@@ -75,7 +50,7 @@
 
 .level-status {
   font-family: var(--font-pixel);
-  font-size: 0.45rem;
+  font-size: .76rem;
   letter-spacing: 0.10em;
   color: #22c55e;
   text-shadow: 0 0 6px green(0.35);
@@ -112,7 +87,7 @@
 
 .level-year {
   font-family: var(--font-pixel);
-  font-size: 0.5rem;
+  font-size: .76rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -147,7 +122,7 @@
   border: 1px solid gold(0.18);
   background: gold(0.06);
   font-family: var(--font-pixel);
-  font-size: 0.42rem;
+  font-size: .76rem;
   letter-spacing: 0.04em;
   color: var(--primary-color);
 }
@@ -162,7 +137,7 @@
 
 .xp-label {
   font-family: var(--font-pixel);
-  font-size: 0.38rem;
+  font-size: .7rem;
   letter-spacing: 0.16em;
   color: var(--text-muted);
 }

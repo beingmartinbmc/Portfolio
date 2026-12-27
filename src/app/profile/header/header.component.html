@@ -1,68 +1,62 @@
-<header class="site-header" [class.scrolled]="isScrolled" role="banner">
+<header class="site-header" [class.scrolled]="isScrolled">
   <nav class="site-nav apple-container" aria-label="Main navigation">
-    <div class="brand">
-      <button
-        type="button"
-        class="brand-mark"
-        aria-label="Open the code world"
-        [attr.aria-expanded]="codeWorldOpen"
-        (click)="openCodeWorld()">&lbrace;&rbrace;</button>
-      <a href="#top" class="brand-home" (click)="onNavLinkClick($event)">
-        <span class="brand-copy">
-          <span class="brand-name">Ankit Sharma</span>
-          <span class="brand-role">Senior Backend Engineer</span>
-        </span>
-      </a>
-    </div>
-
-    <div class="nav-links" [class.active]="isMenuOpen">
+    <a href="#top" aria-label="Ankit Sharma, home" class="brand-home" (click)="onNavLinkClick($event)">
+      <span aria-hidden="true">A<span>S.</span></span>
+    </a>
+    <div class="nav-links" id="nav-links" [class.active]="isMenuOpen">
       @for (link of navLinks; track link.id) {
-        <a
-          class="nav-link"
-          [href]="'#' + link.id"
-          [class.is-current]="activeSection === link.id"
-          [attr.aria-current]="activeSection === link.id ? 'true' : null"
-          (click)="onNavLinkClick($event, link.id)">{{ link.label }}</a>
+        <a class="nav-link" [href]="'#' + link.id"
+           [class.is-current]="activeSection === link.id"
+           [attr.aria-current]="activeSection === link.id ? 'true' : null"
+           (click)="onNavLinkClick($event, link.id)">{{ link.label }}</a>
       }
+      <div class="more" (focusout)="closeMoreOnExit($event)">
+        <button type="button" class="more-toggle" [attr.aria-expanded]="moreOpen" aria-controls="extra-links"
+                (click)="moreOpen = !moreOpen">
+          More
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="extra-links" id="extra-links" [class.open]="moreOpen">
+          @for (link of extraLinks; track link.id) {
+            <a [href]="'#' + link.id" (click)="onNavLinkClick($event, link.id)">{{ link.label }}</a>
+          }
+          <button type="button" class="code-link" (click)="openCodeWorld()">Code world</button>
+        </div>
+      </div>
     </div>
-
     <div class="nav-actions">
-      <div class="status-pill">&#x2605; Open to conversations</div>
-      <button
-        type="button"
-        class="play-toggle"
-        aria-label="Play mode"
-        [attr.aria-pressed]="playMode.enabled()"
-        [title]="playMode.enabled() ? 'Play mode is on: XP, achievements and sounds' : 'Play mode: turn on the game layer'"
-        (click)="playMode.toggle()">
-        <span aria-hidden="true">🎮</span>
+      <button type="button" class="play-toggle" aria-label="Play mode" [attr.aria-pressed]="playMode.enabled()"
+              [title]="playMode.enabled() ? 'Turn off play mode' : 'Play mode · XP, achievements and sounds'"
+              (click)="playMode.toggle()">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M7 5.5h10c3.2 0 4 3.9 5 9.5.8 4.8-2.6 5.4-4.6 3L15 15H9l-2.4 3C4.5 20.5 1 19.6 2 15c1-5.6 1.8-9.5 5-9.5Z"/>
+          <path d="M6 10.4h4m-2-2v4m7.2-1.2h.2m2.3-2h.2" stroke-width="2"/>
+        </svg>
+      </button>
+      <a class="apple-btn talk" [href]="'mailto:' + email">
+        Let's talk
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M4 16 16 4M5 4h11v11"/>
+        </svg>
+      </a>
+      <button type="button" class="mobile-menu-btn" (click)="toggleMenu()" [class.active]="isMenuOpen"
+              [attr.aria-expanded]="isMenuOpen" aria-controls="nav-links" aria-label="Toggle navigation menu">
+        <span></span><span></span>
       </button>
     </div>
-
-    <button
-      class="mobile-menu-btn"
-      (click)="toggleMenu()"
-      [class.active]="isMenuOpen"
-      [attr.aria-expanded]="isMenuOpen"
-      aria-label="Toggle navigation menu"
-    >
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-    </button>
   </nav>
-
-  @if (playMode.enabled()) {
-    <!-- XP Progress Bar -->
-    <div class="xp-bar-container" [class.visible]="isScrolled">
-      <div class="xp-bar-track">
-        <div class="xp-bar-fill" [style.width.%]="xpPercent"></div>
-      </div>
-      <span class="xp-level-label">LVL {{ levelNum }} · {{ levelTitle }}</span>
+  @if (playMode.enabled() && isScrolled) {
+    <div class="xp-bar-container">
+      <div class="xp-bar-track"><div class="xp-bar-fill" [style.width.%]="xpPercent"></div></div>
+      <span>LVL {{ levelNum }} · {{ levelTitle }}</span>
     </div>
   }
 </header>
 
-@if (codeWorldOpen) {
-  <app-code-world (closed)="closeCodeWorld()" (visit)="visitRealm($event)"></app-code-world>
+@defer (when codeWorldOpen) {
+  @if (codeWorldOpen) {
+    <app-code-world (closed)="closeCodeWorld()" (visit)="visitRealm($event)"></app-code-world>
+  }
 }

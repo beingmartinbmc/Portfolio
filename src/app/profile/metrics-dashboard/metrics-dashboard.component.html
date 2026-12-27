@@ -1,36 +1,9 @@
-<section class="metrics-section" id="metrics">
-  <div class="metrics-header">
-    <div class="world-label"><span class="pro-only">IMPACT</span><span class="play-only">📊 SYSTEM METRICS</span></div>
-    <h2 class="section-title">Impact in Numbers</h2>
-    <p class="section-subtitle">Production numbers from systems I've built and run.</p>
-  </div>
-
+<section id="metrics" class="apple-container" aria-label="Impact in numbers">
+  <div class="eyebrow"><span class="pro-only">Impact in numbers</span><span class="play-only">Bonus stats</span></div>
   <div class="dashboard-grid">
-    @for (metric of metrics; track metric.label; let i = $index) {
-      <div
-        class="metric-panel"
-        [class.accent-green]="metric.accent === 'green'"
-        [class.accent-gold]="metric.accent === 'gold'"
-        [class.animated]="animated"
-        [style.animation-delay]="(i * 100) + 'ms'"
-      >
-        <div class="panel-accent"></div>
-        <div class="panel-body">
-          <div class="metric-value">
-            <span class="counter">{{ displayValues[i] }}</span>
-            <span class="suffix">{{ metric.suffix }}</span>
-          </div>
-          <div class="metric-label">{{ metric.label }}</div>
-          <div class="metric-sublabel">{{ metric.sublabel }}</div>
-          <div class="sparkline-track play-only">
-            <div
-              class="sparkline-bar"
-              [style.width]="animated ? metric.barPct + '%' : '0%'"
-              [style.transition-delay]="(i * 100 + 400) + 'ms'"
-            ></div>
-          </div>
-        </div>
-      </div>
-    }
+    <div><strong>10K+</strong>Events per second at under 200 ms P99</div>
+    <div><strong>12% → 2%</strong>Fraud false negatives</div>
+    <div><strong>+40%</strong>KYC onboarding conversion</div>
+    <div><strong>+43%</strong>Adoption of personalized learning</div>
   </div>
 </section>
