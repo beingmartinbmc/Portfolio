@@ -24,6 +24,13 @@ export interface OrbitPlanet {
 
 export const EXPERIENCE_START_DATE = '2020-01-01';
 
+export const VOICE_METRICS = {
+  concurrentSessions: '50K+',
+  testInterval: '10 minutes',
+  detectionTimeReduction: '95%',
+  investigationTimeReduction: '72%',
+} as const;
+
 export function calculateTotalExperience(now = new Date()): string {
   const elapsed = now.getTime() - Date.parse(EXPERIENCE_START_DATE);
   const years = Math.max(0, elapsed) / (1000 * 60 * 60 * 24 * 365.25);
@@ -40,12 +47,13 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     location: 'Bengaluru, India',
     duration: 'Current',
     period: 'Nov 2025 - Present',
-    description: 'Driving telephony infrastructure and support automation: architecture and on-call ownership for a Go-based SIP/PSTN platform, plus LLM-driven support tooling.',
-    technologies: ['Go', 'Java', 'Spring Boot', 'SIP / PSTN', 'Kafka', 'AWS', 'LLMs', 'Slack', 'Observability'],
+    description: `I work on Salesforce Voice, where our Go platform handles ${VOICE_METRICS.concurrentSessions} concurrent SIP/PSTN sessions. Our Kafka services on AWS process 10K+ events per second with p99 latency below 200 ms.`,
+    technologies: ['Go', 'Diago', 'SIP / PSTN', 'Java', 'Spring AI', 'Kafka', 'AWS', 'Agentforce', 'Slack', 'PagerDuty'],
     achievements: [
-      'Drive architecture and on-call operations for a Go-based SIP/PSTN telephony platform handling 50K+ concurrent sessions',
-      'Built an LLM-driven Slack bot in Java and Spring Boot that automates 65% of internal support workflows',
-      'Designed Kafka and AWS event-processing services that handle 10K+ events/sec with sub-200ms P99 latency'
+      `Cut the time to detect production issues by ${VOICE_METRICS.detectionTimeReduction} with synthetic calls that test Agentforce voice agents every ${VOICE_METRICS.testInterval}`,
+      `Cut alert investigation time by ${VOICE_METRICS.investigationTimeReduction} with Neon, a Slack bot that analyzes logs and telemetry for PagerDuty alerts`,
+      'Built usage metering and billing for calls handled by people and Agentforce agents',
+      'Helped build Thunderbird, which schedules outbound calls, handles voicemail and respects each customer’s contact preferences'
     ]
   },
   {

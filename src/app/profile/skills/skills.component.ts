@@ -1,5 +1,6 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {NgClass} from '@angular/common';
+import {VOICE_METRICS} from '../experience/experience.data';
 
 type SkillLevel = 'primary' | 'secondary' | 'supporting';
 
@@ -109,7 +110,7 @@ export class SkillsComponent implements OnInit {
         skills: [
           { name: 'Java',   proficiency: 90, level: 'primary',    tooltip: 'Microservices · virtual threads (8–21)',  x: 12, y: 14 },
           { name: 'Python', proficiency: 92, level: 'secondary',  tooltip: 'AI pipelines · automation · FastAPI',     x: 24, y: 10 },
-          { name: 'GO',     proficiency: 93, level: 'primary',    tooltip: 'SIP/PSTN telephony · 50K+ sessions',      x: 8,  y: 28 },
+          { name: 'GO',     proficiency: 93, level: 'primary',    tooltip: `SIP/PSTN · ${VOICE_METRICS.concurrentSessions} sessions`, x: 8,  y: 28 },
           { name: 'NodeJS', proficiency: 91, level: 'secondary',  tooltip: 'WebSockets · Lambda · real-time',         x: 22, y: 26 },
         ]
       },
@@ -146,7 +147,7 @@ export class SkillsComponent implements OnInit {
       {
         id: 'ai', name: 'AI / ML', color: '#F48FB1', glowColor: 'rgba(244,143,177,0.6)',
         skills: [
-          { name: 'Generative AI',    proficiency: 90, level: 'primary',   tooltip: 'LLM Slack bot · 65% support automated', x: 38, y: 46 },
+          { name: 'Generative AI',    proficiency: 90, level: 'primary',   tooltip: `Spring AI · ${VOICE_METRICS.investigationTimeReduction} less time to investigate alerts`, x: 38, y: 46 },
           { name: 'LLM',              proficiency: 90, level: 'primary',   tooltip: 'API integration · tool-calling',       x: 54, y: 40 },
           { name: 'RAG',              proficiency: 92, level: 'secondary', tooltip: 'Rerank pipelines · less hallucination', x: 42, y: 60 },
           { name: 'VectorDB',         proficiency: 90, level: 'secondary', tooltip: 'Pinecone · pgvector · semantic search', x: 60, y: 56 },

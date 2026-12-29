@@ -19,8 +19,8 @@ export const DOCUMENT_LINKS = {
 // ── Portfolio & Projects ──────────────────────────────────────
 export const PROJECT_LINKS = {
   portfolio: 'https://beingmartinbmc.github.io/Portfolio/',
-  algorithmVisualizer: 'https://beingmartinbmc.github.io/algorithm-visualizer/',
-  religiousGpt: 'https://beingmartinbmc.github.io/epic/',
+  algorithmAtlas: 'https://beingmartinbmc.github.io/algorithm-visualizer/',
+  epic: 'https://beingmartinbmc.github.io/epic/',
   dateSense: 'https://beingmartinbmc.github.io/DateSense/#/',
 } as const;
 
@@ -33,7 +33,7 @@ export const BLOG_LINKS = {
 
 // ── Open-source package pages ─────────────────────────────────
 export const PACKAGE_LINKS = {
-  jambavan: 'https://www.npmjs.com/package/jambavan',
+  jambavan: 'https://github.com/beingmartinbmc/jambavan',
   nodeActuatorLite: 'https://www.npmjs.com/package/node-actuator-lite',
   nodeRequestTrace: 'https://www.npmjs.com/package/node-request-trace',
   nodeEventloopWatchdog: 'https://www.npmjs.com/package/node-eventloop-watchdog',
@@ -41,7 +41,7 @@ export const PACKAGE_LINKS = {
   roastcode: 'https://www.npmjs.com/package/roastcode',
   readmeCinema: 'https://www.npmjs.com/package/readme-cinema',
   eli5: 'https://central.sonatype.com/artifact/io.github.beingmartinbmc/eli5/1.0.1/overview',
-  gitHistoryUi: 'https://www.npmjs.com/package/git-history-ui',
+  gitHistoryUi: 'https://github.com/beingmartinbmc/git-history-ui',
 } as const;
 
 // ── Contact / form endpoint ───────────────────────────────────

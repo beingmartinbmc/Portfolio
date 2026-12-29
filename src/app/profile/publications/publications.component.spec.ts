@@ -73,14 +73,18 @@ describe('PublicationsComponent', () => {
       expect(badge.getAttribute('rel')).toContain('noopener');
     });
 
-    it('shows the telephony platform and AI support bot quests with resume metrics', () => {
-      const [telephony, bot] = Array.from(fixture.nativeElement.querySelectorAll('.salesforce-card')) as HTMLElement[];
-      expect(telephony!.textContent).toContain('SIP/PSTN Telephony Platform');
-      expect(telephony!.textContent).toContain('50K+ concurrent sessions');
-      expect(bot!.textContent).toContain('AI Support Automation Bot');
-      ['RAG', 'Tool Calling', 'Evaluation', 'Guardrails', '65% workflows automated'].forEach(ability => {
-        expect(bot!.textContent).toContain(ability);
-      });
+    it('keeps the two time reductions and platform metrics with the right projects', () => {
+      const cards: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.salesforce-card'));
+      const project = (title: string) => cards.find(card => card.querySelector('strong')?.textContent?.includes(title))?.textContent;
+      expect(cards.length).toBe(4);
+      expect(project('Synthetic Calling')).toContain('95% less time to detect production issues');
+      expect(project('Synthetic Calling')).toContain('every 10 minutes');
+      expect(project('Neon')).toContain('72% less time to investigate alerts');
+      expect(project('Billing')).toContain('regional taxes');
+      expect(project('Billing')).not.toContain('10K+');
+      expect(project('Thunderbird')).toContain('Do Not Contact');
+      expect(cards.some(card => card.textContent?.includes('65%'))).toBeFalse();
+      expect(fixture.nativeElement.querySelector('.walmart-card').textContent).toContain('65%');
     });
 
     it('exposes the company links to the template', () => {

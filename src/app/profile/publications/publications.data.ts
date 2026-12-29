@@ -1,4 +1,5 @@
 import {PACKAGE_LINKS} from '../../config/profile-links';
+import {VOICE_METRICS} from '../experience/experience.data';
 
 export interface OpenSourceProject {
   id: string;
@@ -16,9 +17,9 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     title: 'jambavan',
     tagline: 'Local-first code context and memory for AI coding agents',
     description: 'MCP server that gives AI coding agents a live AST-based code index, ranked context retrieval, and durable cross-session memory. Local-first: it never calls an LLM or uploads code.',
-    category: 'NPM',
+    category: 'GitHub',
     link: PACKAGE_LINKS.jambavan,
-    linkText: 'View on NPM'
+    linkText: 'View on GitHub'
   },
   {
     id: 'node-actuator-lite',
@@ -88,25 +89,41 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     title: 'git-history-ui',
     tagline: 'Beautiful web UI for exploring git history',
     description: 'A beautiful, modern web UI for visualizing git history with interactive commit graphs, search, filtering, and diff visualization. Built with Angular and Node.js. Features D3.js-powered visualizations, advanced search & filtering, dual view modes, color palette system, and responsive design.',
-    category: 'NPM',
+    category: 'GitHub',
     link: PACKAGE_LINKS.gitHistoryUi,
-    linkText: 'View on NPM'
+    linkText: 'View on GitHub'
   }
 ];
 
+export const SALESFORCE_PROJECTS = [
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'Agentforce Synthetic Calling',
+    impact: `${VOICE_METRICS.detectionTimeReduction} less time to detect production issues`,
+    description: `I built a test framework with Diago that simulates customer calls to Agentforce every ${VOICE_METRICS.testInterval} at customer sites worldwide. It flags failed calls and checks transcripts to see whether the agent responded as expected.`,
+    stack: ['Go', 'Diago', 'SIP', 'Agentforce', 'Synthetic monitoring']
+  },
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'Neon · Incident Investigation',
+    impact: `${VOICE_METRICS.investigationTimeReduction} less time to investigate alerts`,
+    description: 'I built Neon with Spring AI to investigate PagerDuty alerts around the clock. It checks logs and telemetry, posts the likely root cause in Slack, and routes the incident to the right engineering team.',
+    stack: ['Java', 'Spring AI', 'Slack', 'PagerDuty', 'Observability']
+  },
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'Salesforce Voice Billing & Metering',
+    impact: 'Usage-based charges for human and AI agents',
+    description: 'I built a Kafka pipeline that turns call events into usage charges. It accounts for call duration, destination country, regional taxes, and separate rates for people, Agentforce Self-Service agents, and Expert agents. The same records feed billing and reconciliation dashboards.',
+    stack: ['Kafka', 'Event processing', 'Metering', 'Reconciliation']
+  },
+  {
+    company: 'Salesforce', key: 'salesforce', title: 'Thunderbird · Outbound Campaigns',
+    impact: 'Calling hours and opt-outs checked before dialing',
+    description: 'I helped build outbound campaigns that let Agentforce schedule calls, book appointments, and leave tailored callback messages when it detects voicemail. Before placing a call, the system checks Do Not Contact lists and the customer’s permitted calling hours.',
+    stack: ['Agentforce', 'Call scheduling', 'Voicemail detection', 'Do Not Contact']
+  }
+] as const;
+
 export const WORK_PROJECTS = [
-  {
-    company: 'Salesforce', key: 'salesforce', title: 'SIP/PSTN Telephony Platform',
-    impact: '50K+ concurrent sessions',
-    description: 'I run a Go-based SIP/PSTN platform and its on-call rotation. Kafka and AWS services handle over 10K events per second with P99 latency below 200 ms.',
-    stack: ['Go', 'SIP', 'PSTN', 'Kafka', 'AWS', 'Observability']
-  },
-  {
-    company: 'Salesforce', key: 'salesforce', title: 'AI Support Automation Bot',
-    impact: '65% workflows automated',
-    description: 'I built a Slack bot in Java and Spring Boot that retrieves approved operational data to answer internal support questions.',
-    stack: ['Java', 'Spring Boot', 'RAG', 'Tool Calling', 'Evaluation', 'Guardrails']
-  },
+  ...SALESFORCE_PROJECTS,
   {
     company: 'Games24x7', key: 'games24x7', title: 'Automated KYC Platform',
     impact: '40% higher conversion',
