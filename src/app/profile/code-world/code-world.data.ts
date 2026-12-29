@@ -1,4 +1,5 @@
-import {calculateTotalExperience} from '../experience/experience.data';
+import {calculateTotalExperience, VOICE_METRICS} from '../experience/experience.data';
+import {SALESFORCE_PROJECTS} from '../publications/publications.data';
 
 export interface CodeRealm {
   readonly id: string;
@@ -59,9 +60,10 @@ export const CODE_REALMS: readonly CodeRealm[] = [
     glyph: 'Σ',
     x: 80, y: 12,
     code: `export const telemetry = {
-  sessions: '50K+',
+  concurrentSessions: '${VOICE_METRICS.concurrentSessions}',
   screenedPerDay: '2M+',
-  supportAutomated: '65%',
+  detectionTime: '-${VOICE_METRICS.detectionTimeReduction}',
+  investigationTime: '-${VOICE_METRICS.investigationTimeReduction}',
 };`,
   },
   {
@@ -71,8 +73,7 @@ export const CODE_REALMS: readonly CodeRealm[] = [
     glyph: '</>',
     x: 86, y: 36,
     code: `export const quests = [
-  'SIP/PSTN telephony',
-  'AI support bot',
+${SALESFORCE_PROJECTS.map(project => `  '${project.title}',`).join('\n')}
   'KYC platform',
   'Risk rule engine',
   'Fantasy autoscaler',
@@ -100,7 +101,7 @@ export const CODE_REALMS: readonly CodeRealm[] = [
     code: `export const stack = {
   languages: ['Java', 'Go', 'Python'],
   core: ['Kafka', 'Spring', 'Kubernetes'],
-  ai: ['RAG', 'LLM tools', 'MCP'],
+  ai: ['Spring AI', 'Agentforce', 'RAG', 'MCP'],
 };`,
   },
   {

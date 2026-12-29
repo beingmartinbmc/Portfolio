@@ -37,6 +37,11 @@ describe('IntroComponent', () => {
     expect(component.heroMetrics.length).toBe(4);
     expect(fixture.nativeElement.querySelectorAll('.metric-card').length).toBe(component.heroMetrics.length);
     expect(fixture.nativeElement.querySelector('.metric-card strong').textContent).toBe(calculateTotalExperience());
+    expect(component.heroMetrics.slice(1).map(({value, label}) => [value, label])).toEqual([
+      ['50K+', 'Concurrent sessions'],
+      ['-95%', 'Issue detection time'],
+      ['-72%', 'Alert investigation time'],
+    ]);
     expect(component.socialLinks).toBeTruthy();
     expect(component.documentLinks).toBeTruthy();
   });

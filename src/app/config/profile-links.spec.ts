@@ -46,9 +46,10 @@ describe('profile-links', () => {
     expect(COMPANY_LINKS.extramarks).toContain('extramarks.com');
   });
 
-  it('exposes npm/maven package pages for each open-source project', () => {
+  it('links open-source projects to their repositories or package pages', () => {
     expect(PACKAGE_LINKS.nodeActuatorLite).toContain('npmjs.com/package/node-actuator-lite');
-    expect(PACKAGE_LINKS.gitHistoryUi).toContain('npmjs.com/package/git-history-ui');
+    expect(PACKAGE_LINKS.jambavan).toBe('https://github.com/beingmartinbmc/jambavan');
+    expect(PACKAGE_LINKS.gitHistoryUi).toBe('https://github.com/beingmartinbmc/git-history-ui');
     expect(PACKAGE_LINKS.eli5).toContain('sonatype.com');
   });
 
