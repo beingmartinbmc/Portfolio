@@ -61,6 +61,11 @@ test('explores projects, skills and Code world', async ({ page }) => {
   const project = page.locator('.quest-card').first();
   await project.locator('summary').click();
   await expect(project.getByRole('link')).toHaveAttribute('href', 'https://www.salesforce.com/');
+  const pocketOrbit = page.getByRole('link', { name: /Pocket Orbit/i });
+  await expect(pocketOrbit).toHaveCount(2);
+  for (const link of await pocketOrbit.all()) {
+    await expect(link).toHaveAttribute('href', 'https://beingmartinbmc.github.io/pocket-orbit');
+  }
   await page.getByRole('button', { name: 'Maven Central' }).click();
   await expect(page.locator('.powerup-card')).toHaveCount(1);
   await page.getByRole('button', { name: 'Databases' }).click();

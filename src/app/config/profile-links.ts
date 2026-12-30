@@ -19,6 +19,7 @@ export const DOCUMENT_LINKS = {
 // ── Portfolio & Projects ──────────────────────────────────────
 export const PROJECT_LINKS = {
   portfolio: 'https://beingmartinbmc.github.io/Portfolio/',
+  pocketOrbit: 'https://beingmartinbmc.github.io/pocket-orbit',
   algorithmAtlas: 'https://beingmartinbmc.github.io/algorithm-visualizer/',
   epic: 'https://beingmartinbmc.github.io/epic/',
   dateSense: 'https://beingmartinbmc.github.io/DateSense/#/',
