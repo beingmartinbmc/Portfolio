@@ -1,4 +1,4 @@
-import { Player, Level, QuestionBlock, Enemy, FloatingText, Debris, Particle, getCategoryKeywords, getCategoryBugKeywords } from './mario-entities';
+import { TILE, Player, Level, QuestionBlock, Enemy, FloatingText, Debris, Particle, getCategoryKeywords, getCategoryBugKeywords } from './mario-entities';
 import { MarioRenderer } from './mario-renderer';
 import { MarioControls } from './mario-controls';
 import { updatePhysics, CollisionResult } from './mario-physics';
@@ -45,7 +45,7 @@ export class MarioEngine {
     this.renderer.resize(w, h);
   }
 
-  loadLevel(level: Level): void {
+  loadLevel(level: Level, stage = 0): void {
     this.level = level;
     this.player = createPlayer();
     this.elapsedFrames = 0;
@@ -56,8 +56,18 @@ export class MarioEngine {
     this.bugKeywords = getCategoryBugKeywords(level.category);
     this.keywordIndex = 0;
     this.bugKeywordIndex = 0;
-    this.renderer.setCategory(level.category);
-    this.renderer.setLevelType(level.levelType);
+    this.renderer.stage = stage;
+    // Derive a safe checkpoint from the actual terrain without adding a field to the AI request.
+    const floor = level.flagPole.y + level.flagPole.h;
+    for (let x = level.width / 2; x < level.flagPole.x; x += TILE) {
+      const onGround = level.platforms.some(p => p.type === 'ground' && p.y === floor && p.x <= x - TILE && p.x + p.w >= x + TILE * 2);
+      const blocked = level.platforms.some(p => p.type !== 'ground' && p.x < x + TILE && p.x + p.w > x && p.y + p.h > floor - 3 * TILE);
+      const occupied = level.enemies.some(enemy => Math.abs(enemy.spawnX - x) < TILE);
+      if (onGround && !blocked && !occupied) {
+        level.checkpoint = { x, lit: false };
+        break;
+      }
+    }
   }
 
   start(): void {
@@ -72,6 +82,7 @@ export class MarioEngine {
   pause(): void {
     if (this.state !== 'running') return;
     this.state = 'paused';
+    cancelAnimationFrame(this.animFrameId);
     // Release the window-wide key listeners so arrows/Space scroll the page again.
     this.controls.unbind();
   }
@@ -110,7 +121,7 @@ export class MarioEngine {
   private spawnEnemyKeyword(enemy: Enemy): void {
     const kw = enemy.keyword || this.nextBugKeyword();
     this.level.floatingTexts.push(
-      new FloatingText(enemy.x, enemy.y - 8, `🐛 ${kw}`, '#ff6b6b', 80)
+      new FloatingText(enemy.x, enemy.y - 8, `+50 · ${kw}`, '#ffcb75', 80)
     );
   }
 
@@ -146,8 +157,9 @@ export class MarioEngine {
         break;
     }
 
+    const reward = qb.reward === 'coin' ? '+3 coins' : qb.reward === 'star' ? 'Invincible!' : this.player.state === 'fire' ? 'Fire!' : 'Power up!';
     this.level.floatingTexts.push(
-      new FloatingText(qb.x, qb.y - 10, kw, color, 80)
+      new FloatingText(qb.x, qb.y - 10, `${reward} · ${kw}`, color, 80)
     );
     this.emitSparkle(qb.x + qb.w / 2, qb.y, color, qb.reward === 'star' ? 16 : 8);
     this.renderer.shake(qb.reward === 'star' ? 4 : 1.5);
@@ -226,6 +238,13 @@ export class MarioEngine {
     const result = updatePhysics(this.player, this.level, keys);
 
     this.handleLandingAndDust();
+    const checkpoint = this.level.checkpoint;
+    if (checkpoint && !checkpoint.lit && this.player.x >= checkpoint.x && this.player.y < this.level.flagPole.y + this.level.flagPole.h) {
+      checkpoint.lit = true;
+      this.level.floatingTexts.push(new FloatingText(checkpoint.x, this.player.y - TILE, 'Checkpoint!', '#ffdf76'));
+      this.emitSparkle(checkpoint.x + TILE / 2, this.player.y, '#ffdf76', 12);
+      MarioAudio.coin();
+    }
     this.handleCollisionResult(result);
 
     // Advance and cull particles
@@ -359,12 +378,9 @@ export class MarioEngine {
 
   private respawn(): void {
     const p = createPlayer();
-    this.player.x = p.x;
-    this.player.y = p.y;
-    this.player.vx = 0;
-    this.player.vy = 0;
-    this.player.state = 'small';
-    this.player.h = p.h;
+    if (this.level.checkpoint?.lit) p.x = this.level.checkpoint.x;
+    const { lives, score, coins } = this.player;
+    Object.assign(this.player, p, { lives, score, coins });
     this.player.invincibleTimer = 120;
   }
 

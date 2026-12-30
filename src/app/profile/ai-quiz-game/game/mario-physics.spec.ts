@@ -272,6 +272,17 @@ describe('updatePhysics', () => {
   });
 
   describe('enemy movement', () => {
+    it('keeps patrolling on solid footing near the spawn point', () => {
+      const enemy = new Enemy(100, 150, 'goomba');
+      const ground = new Platform(99, 150 + enemy.h, 400, TILE, 'ground');
+      const level = makeLevel({ enemies: [enemy], platforms: [ground] });
+      const player = new Player(300, 140);
+      for (let i = 0; i < 360; i++) updatePhysics(player, level, {left:false, right:false, jump:false, fire:false});
+      expect(enemy.x).toBeGreaterThanOrEqual(99);
+      expect(enemy.x).toBeLessThanOrEqual(100 + 2 * TILE);
+      expect(enemy.y).toBeCloseTo(150);
+    });
+
     it('moves living enemies horizontally', () => {
       const enemy = new Enemy(500, 150, 'goomba');
       const ground = new Platform(0, 150 + enemy.h, 1000, TILE, 'ground');

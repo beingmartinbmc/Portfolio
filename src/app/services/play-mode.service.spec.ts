@@ -30,6 +30,15 @@ describe('PlayModeService', () => {
     expect(create().enabled()).toBeFalse();
   });
 
+  it('limits bonus lives and clears virtual tips when play mode ends', () => {
+    const service = create();
+    service.tips.set(12);
+    expect(service.bonusLives()).toBe(3);
+    service.set(false);
+    expect(service.tips()).toBe(0);
+    expect(service.bonusLives()).toBe(0);
+  });
+
   it('still works when storage is blocked', () => {
     spyOn(Storage.prototype, 'getItem').and.throwError('blocked');
     spyOn(Storage.prototype, 'setItem').and.throwError('blocked');

@@ -166,14 +166,14 @@ export const passport = TRAVEL_STAMPS.map(
   },
   {
     id: 'ai-quiz-game',
-    file: 'mario.ts',
+    file: 'lantern-run.ts',
     title: 'Game',
     glyph: '▶',
     x: 86, y: 82,
     code: `export const lab = {
-  kind: 'AI Mario',
+  kind: 'Lantern Run',
   generates: ['layout', 'enemies', 'words'],
-  you: 'just play',
+  goal: 'Light three beacons',
 };`,
   },
 ];

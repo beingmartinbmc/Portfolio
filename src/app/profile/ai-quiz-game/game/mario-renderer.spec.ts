@@ -120,21 +120,21 @@ describe('MarioRenderer', () => {
     expect(() => renderer.render(player, level)).not.toThrow();
   });
 
-  it('renders the sky stage backdrop', () => {
-    renderer.setLevelType('sky');
+  it('renders the frost stage', () => {
+    renderer.stage = 1;
     const level = buildLevel('sky', 'genai');
     const player = new Player(2 * TILE, 10 * TILE);
     expect(() => renderer.render(player, level)).not.toThrow();
   });
 
-  it('renders the water stage backdrop', () => {
-    renderer.setLevelType('water');
+  it('renders the ember stage', () => {
+    renderer.stage = 2;
     const level = buildLevel('water', 'distributed');
     const player = new Player(2 * TILE, 10 * TILE);
     expect(() => renderer.render(player, level)).not.toThrow();
   });
 
-  it('falls back to backend palette for an unknown category', () => {
+  it('accepts a course with an unknown category', () => {
     const level = buildLevel('ground', 'totally-unknown');
     const player = new Player(2 * TILE, 10 * TILE);
     expect(() => renderer.render(player, level)).not.toThrow();
@@ -145,7 +145,6 @@ describe('MarioRenderer', () => {
     const states: Array<Player['state']> = ['small', 'big', 'fire'];
     for (const state of states) {
       const player = new Player(2 * TILE, 10 * TILE);
-      player.state = state;
       if (state !== 'small') player.grow();
       player.state = state;
       expect(() => renderer.render(player, level)).not.toThrow();

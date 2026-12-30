@@ -1,285 +1,194 @@
 @use 'shared' as *;
 
 :host { display: block; }
-
-.world-label {
-  display: inline-block;
-  margin-bottom: 0.65rem;
-  @include pixel-label(.78rem);
-}
-
-.mario-game-section {
+$sheet: url("../../../assets/images/lantern-run.png");
+.mario-game-section { background: #080820; padding-block: clamp(2rem, 6vw, 6rem); }
+.title-scene, .game-wrapper {
   position: relative;
-  padding: clamp(4rem, 8vw, 6rem) 0;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(255, 91, 61, 0.08), transparent 30%),
-    radial-gradient(circle at 80% 70%, rgba(255, 178, 36, 0.06), transparent 30%),
-    linear-gradient(180deg, var(--bg-primary) 0%, rgba(26, 26, 46, 0.95) 50%, var(--bg-primary) 100%);
-}
-
-.section-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.section-subtitle {
-  font-size: 0.9rem;
-  color: var(--text-tertiary);
-  max-width: 36rem;
-  margin: 1rem auto 0;
-}
-
-/* ── Setup card ──────────────────────────────────────── */
-.setup-card {
-  max-width: 54rem;
-  margin: 0 auto;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  padding: 2.5rem;
-}
-
-.setup-inner { display: grid; gap: 2rem; }
-
-.setup-heading {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0 0 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.game-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.85rem;
-}
-
-.game-mode-btn {
-  display: grid;
-  gap: 0.35rem;
-  min-height: 9rem;
-  padding: 1rem;
-  border-radius: 16px;
-  border: 1px solid slate(0.12);
-  background:
-    radial-gradient(circle at 20% 0%, rgba(255, 178, 36, 0.08), transparent 34%),
-    white(0.025);
-  color: var(--text-primary);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.25s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 178, 36, 0.35);
-    background: rgba(255, 178, 36, 0.055);
-  }
-
-  &--active {
-    border-color: rgba(255, 178, 36, 0.55);
-    background: rgba(255, 178, 36, 0.09);
-    box-shadow: 0 0 18px rgba(255, 178, 36, 0.12);
-  }
-}
-
-.game-mode-icon { font-size: 1.85rem; }
-.game-mode-label { font-family: var(--font-display); font-size: 1rem; font-weight: 800; }
-.game-mode-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; }
-
-.option-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.75rem;
-}
-
-.option-grid--compact {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-}
-
-.option-btn {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
-  border: 1px solid slate(0.1);
-  background: white(0.025);
-  color: var(--text-primary);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.25s ease;
-
-  &:hover { border-color: rgba(255, 178, 36, 0.3); background: rgba(255, 178, 36, 0.04); }
-  &--active {
-    border-color: rgba(255, 178, 36, 0.5);
-    background: rgba(255, 178, 36, 0.08);
-    box-shadow: 0 0 12px rgba(255, 178, 36, 0.1);
-  }
-}
-
-.option-icon { font-size: 1.3rem; }
-.option-label { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; }
-.option-desc { font-size: 0.72rem; color: var(--text-muted); }
-
-.difficulty-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.diff-btn {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
-  border: 1px solid slate(0.1);
-  background: white(0.025);
-  color: var(--text-primary);
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.25s ease;
-
-  &--active { box-shadow: 0 0 12px white(0.08); }
-  &--active.diff-btn--success { border-color: green(0.5); background: green(0.1); }
-  &--active.diff-btn--warning { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
-  &--active.diff-btn--danger { border-color: red(0.5); background: red(0.1); }
-}
-
-.diff-label { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; }
-.diff-desc { font-size: 0.72rem; color: var(--text-muted); }
-
-.start-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.85rem 2rem;
-  border-radius: 12px;
-  border: none;
-  background: var(--gradient-mario);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  justify-self: center;
-
-  &:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 91, 61, 0.3); }
-}
-
-.controls-hint {
-  text-align: center;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-}
-
-/* ── Loading ─────────────────────────────────────────── */
-.loading-card {
-  max-width: 28rem;
-  margin: 4rem auto;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  padding: 3rem 2rem;
-  text-align: center;
-}
-
-.loading-content { display: grid; gap: 0.75rem; justify-items: center; }
-.loader-icon { font-size: 2.5rem; animation: bounce 0.6s ease infinite alternate; }
-@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-.loading-content h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--text-primary); margin: 0; }
-.loading-content p { font-size: 0.82rem; color: var(--text-muted); margin: 0; }
-
-.loading-bar {
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  background: white(0.06);
+  border: 2px solid #595688;
+  border-radius: 18px;
   overflow: hidden;
-  margin-top: 0.5rem;
+  box-shadow: 0 7px #05051a, 0 0 32px #412ba02e;
 }
-.loading-fill {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--gradient-mario);
-  animation: loadProgress 3s ease-in-out infinite;
-}
-@keyframes loadProgress {
-  0% { width: 0%; }
-  50% { width: 70%; }
-  100% { width: 100%; }
-}
-
-/* ── Game wrapper ────────────────────────────────────── */
-.game-wrapper {
-  position: relative;
-}
-
-.game-hud {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 0.75rem 1.25rem;
-  margin-bottom: 0.5rem;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(8px);
-  width: fit-content;
-  max-width: 100%;
-}
-
-.hud-item {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.hud-icon { font-size: 1rem; }
-.hud-val {
-  font-family: var(--font-pixel);
-  font-size: 0.7rem;
-  color: #fff;
-}
-
-.hud-category .hud-val {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  color: var(--accent-color);
-}
-
-.hud-fullscreen {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-left: auto;
-  padding: 0.35rem 0.7rem;
-  border-radius: 10px;
-  border: 1px solid slate(0.25);
-  background: white(0.05);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
-
-  i { font-size: 0.8rem; color: var(--accent-color); }
-
-  &:hover {
-    background: white(0.12);
-    border-color: gold(0.4);
+.title-scene {
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 3rem 1rem 8rem;
+  min-height: clamp(440px, 43vw, 550px);
+  background: #050527 url("../../../assets/images/valley.webp") center bottom / cover;
+  .terrain, i, .moon { position: absolute; image-rendering: pixelated; }
+  .terrain {
+    bottom: 0;
+    width: 100%;
+    height: 35px;
+    background: url("../../../assets/images/lantern-turf.png") repeat-x;
+    background-size: 192px 128px;
+  }
+  .runner {
+    bottom: 100%;
+    left: 19%;
+    width: 96px;
+    height: 96px;
+    background: $sheet -288px 0 / 1344px 416px;
+    animation: dash .6s steps(6) infinite, stride 4s linear infinite;
+  }
+  .lamp {
+    bottom: 100%;
+    width: 64px;
+    height: 64px;
+    background: $sheet -1064px -288px / 1344px 416px;
+    &.lit {
+      background-position-x: -1128px;
+      filter: drop-shadow(0 0 16px #ffb92f);
+    }
+  }
+  .moon {
+    top: 12%;
+    right: 10%;
+    width: 64px;
+    height: 64px;
+    background: $sheet -600px -144px;
+    filter: drop-shadow(0 0 24px #ffca5066);
+    z-index: -1;
   }
 }
-
-/* ── Fullscreen mode ─────────────────────────────────── */
+@keyframes dash { to { background-position-x: -864px; } }
+@keyframes stride {
+  0% { left: -110px; }
+  47% { bottom: 100%; }
+  55% { bottom: 260%; }
+  63% { bottom: 100%; }
+  100% { left: 100%; }
+}
+.kicker { font: 400 1.5rem/1 var(--arcade); text-transform: uppercase; letter-spacing: .15em; color: #80fafa; }
+h2 {
+  font: 400 clamp(3.1rem, 10vw, 8.4rem)/.98 var(--arcade);
+  margin: .6rem 0 1rem;
+  text-shadow: 0 .05em #6a53bc, 0 .085em #281d64;
+  color: #fff;
+  span { color: var(--sun); text-shadow: 0 .05em #d15b2c, 0 .085em #591c49; }
+  &.stage-title { font-size: clamp(2.4rem, 7vw, 5.2rem); }
+}
+.title-content p {
+  max-width: 28rem;
+  color: #f0edff;
+  line-height: 1.5;
+  text-wrap: balance;
+  margin: 0 auto 1.65rem;
+}
+.start-btn, .menu-btn {
+  display: block;
+  font: 400 1.65rem/1 var(--arcade);
+  cursor: pointer;
+  margin: auto;
+}
+.start-btn {
+  padding: .74rem 1.8rem;
+  background: #ffd340;
+  color: #24143d;
+  border-radius: 8px;
+  box-shadow: inset 0 4px #fff09a, inset 0 -4px #f69724, 0 5px #923549, 0 9px #130f30;
+  &:hover { background: #ffe98d; }
+  &:active { translate: 0 3px; }
+}
+.menu-btn, .bonus { margin-top: 1.3rem; color: #ffdf91; font-size: 1.25rem; }
+.menu-btn {
+  background: transparent;
+  padding: .4rem .6rem;
+  border: 0;
+  &:hover { text-decoration: underline; }
+}
+.bonus { font-family: var(--arcade); }
+.game-hud, .instructions {
+  display: flex;
+  align-items: center;
+  gap: clamp(.7rem, 2vw, 2rem);
+}
+.game-hud {
+  background: #16153a;
+  padding: .55rem 1rem;
+  font: 400 1.6rem/1 var(--arcade);
+  color: #fafaff;
+  strong { margin-right: auto; font-weight: 400; }
+  span, .coins { color: var(--sun); }
+  .lives { color: #ff637b; }
+  b { font-weight: inherit; color: #fff; }
+  button, .coins { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  button {
+    color: #fff;
+    background: #29284c;
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    border: 1px solid #5d5988;
+    border-radius: 7px;
+    font: 600 1rem/1 sans-serif;
+    &:hover { background: #373264; }
+  }
+  i { width: 16px; height: 16px; background: $sheet -512px -144px; }
+}
+.canvas-stage { position: relative; }
+.canvas-stage canvas { outline-offset: -3px; image-rendering: pixelated; }
+.pause-menu {
+  position: absolute;
+  inset: 0;
+  background: #0a0921c9;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  z-index: 1;
+  h2 { margin: 0 0 1.2rem; font-size: 3.3rem; }
+}
+.instructions, .touch-hint {
+  margin-top: 1.5rem;
+  font-size: .9rem;
+  color: #c0bfdf;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}
+kbd {
+  background: #222149;
+  padding: .2rem .55rem;
+  border-radius: 4px;
+  border: 1px solid #565783;
+  box-shadow: 0 2px #343568;
+  color: white;
+}
+.touch-hint { display: none; }
+@media (pointer: coarse) {
+  .instructions { display: none; }
+  .touch-hint { display: block; }
+}
+@media (max-width: 900px) {
+  .title-scene .lamp { scale: .68; transform-origin: bottom right; }
+}
+@media (max-width: 640px) {
+  .title-scene {
+    padding: 4rem 1rem 7rem;
+    .moon { top: 7%; right: 1%; scale: .5; }
+    .runner { scale: .75; transform-origin: bottom; }
+    .lamp { scale: .48; }
+  }
+  .kicker { font-size: 1rem; }
+  .game-hud {
+    gap: .5rem;
+    font-size: 1.3rem;
+    padding: .35rem;
+    strong { font-size: 0; }
+    span { font-size: 1.25rem; }
+    small { font-size: .8rem; }
+  }
+}
+@media (max-width: 420px) {
+  .title-scene .lamp { scale: .36; }
+}
 .game-wrapper--fullscreen {
   position: fixed;
+  border: 0;
+  border-radius: 0;
   inset: 0;
   height: 100vh;
   height: 100dvh; /* the visible viewport, not the one behind the mobile URL bar */
@@ -319,40 +228,29 @@
     max-width: 100%;
   }
 
-  /* Show touch controls in fullscreen on touch devices regardless of layout */
-  @media (hover: none) and (pointer: coarse) {
-    .touch-controls { display: flex; }
-  }
-
-  /* Phones held upright: put the controls in a band under the playfield instead of over it. */
-  @media (orientation: portrait) {
-    .touch-controls {
-      position: static;
-      flex: 0 0 auto;
-      padding: 0.75rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
-    }
+  .touch-controls {
+    position: static;
+    flex: 0 0 auto;
+    padding: .6rem .5rem calc(.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* Thumb-sized targets. The inline game keeps the smaller ones. */
   .touch-btn { width: 68px; height: 68px; font-size: 1.5rem; }
   .touch-jump { width: 84px; height: 84px; font-size: 1.7rem; }
-  .touch-fire,
-  .touch-down { width: 64px; height: 64px; font-size: 1.4rem; }
+  .touch-fire { width: 64px; height: 64px; font-size: 1.4rem; }
 
-  /* Narrow phones: pad + fire + ▼ (sky) + jump must all fit on one row (375px wide → ~340px usable). */
+  /* Narrow phones: pad + fire + jump must all fit on one row (375px wide → ~340px usable). */
   @media (max-width: 400px) {
     .touch-actions { gap: 0.5rem; }
     .touch-btn { width: 58px; height: 58px; font-size: 1.3rem; }
     .touch-jump { width: 74px; height: 74px; }
-    .touch-fire,
-    .touch-down { width: 54px; height: 54px; }
+    .touch-fire { width: 54px; height: 54px; }
   }
 
   @media (max-width: 340px) {
     .touch-btn { width: 48px; height: 48px; font-size: 1.1rem; }
     .touch-jump { width: 62px; height: 62px; }
-    .touch-fire,
-    .touch-down { width: 46px; height: 46px; }
+    .touch-fire { width: 46px; height: 46px; }
   }
 
   /* Landscape phones are ~390px tall: keep the controls from eating the playfield. */
@@ -365,27 +263,23 @@
       margin-bottom: 0.25rem;
     }
 
-    .touch-controls { bottom: 0.4rem; left: 0.75rem; right: 0.75rem; }
+    .touch-controls { padding: .2rem .75rem; }
     .touch-btn { width: 58px; height: 58px; font-size: 1.3rem; }
     .touch-jump { width: 70px; height: 70px; }
-    .touch-fire,
-    .touch-down { width: 54px; height: 54px; }
+    .touch-fire { width: 54px; height: 54px; }
   }
 
   /* iPhone SE-class landscape (~320px tall). */
   @media (max-height: 360px) {
     .touch-btn { width: 50px; height: 50px; font-size: 1.15rem; }
     .touch-jump { width: 60px; height: 60px; }
-    .touch-fire,
-    .touch-down { width: 46px; height: 46px; }
+    .touch-fire { width: 46px; height: 46px; }
   }
 }
 
 .canvas-container {
   position: relative;
-  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid slate(0.12);
   background: #09091a;
   width: 100%;
   -webkit-user-select: none;
@@ -406,10 +300,7 @@
 /* ── Touch controls ──────────────────────────────────── */
 .touch-controls {
   display: none;
-  position: absolute;
-  bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
+  padding: .6rem;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
@@ -475,150 +366,6 @@
   background: rgba(249, 115, 22, 0.2);
 }
 
-.touch-down {
-  order: 2;
-  width: 52px;
-  height: 52px;
-  font-size: 1.2rem;
-  border-color: rgba(96, 165, 250, 0.5);
-  background: rgba(96, 165, 250, 0.2);
-}
-
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .touch-controls { display: flex; }
-}
-
-/* ── Results card ────────────────────────────────────── */
-.results-card {
-  max-width: 32rem;
-  margin: 2rem auto;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  padding: 3rem 2rem;
-}
-
-.results-inner { display: grid; gap: 1rem; justify-items: center; text-align: center; }
-.results-badge { font-size: 3rem; }
-.results-title {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0;
-}
-.results-msg { font-size: 0.88rem; color: var(--text-tertiary); margin: 0; max-width: 26rem; }
-
-.results-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-  width: 100%;
-  margin: 0.5rem 0;
-}
-
-.stat-item {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.85rem 0.5rem;
-  border-radius: 12px;
-  background: white(0.03);
-  border: 1px solid slate(0.1);
-}
-
-.stat-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #fef3c7;
-}
-
-.results-actions { margin-top: 0.5rem; }
-
-/* ── Responsive ──────────────────────────────────────── */
-@media (max-width: 640px) {
-  .mario-game-section { padding: clamp(2rem, 4vw, 3rem) 0; }
-  .section-header { margin-bottom: 1.5rem; }
-  .section-subtitle { max-width: 21rem; }
-  .setup-card { padding: 1.25rem; }
-  .setup-inner { gap: 1.4rem; }
-  .game-mode-grid { grid-template-columns: 1fr; }
-  .game-mode-btn { min-height: auto; padding: 0.9rem; }
-  .option-grid { grid-template-columns: 1fr; }
-  .option-grid--compact { grid-template-columns: 1fr; }
-  .difficulty-row { grid-template-columns: 1fr; }
-  .results-stats { grid-template-columns: repeat(3, 1fr); }
-
-  .game-wrapper:not(.game-wrapper--fullscreen) {
-    margin: 0 -1rem;
-  }
-
-  .game-hud {
-    width: auto;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 0.5rem 0.75rem;
-    margin: 0 1rem 0.35rem;
-    margin-bottom: 0.25rem;
-    font-size: 0.85rem;
-  }
-
-  .hud-item {
-    flex: 0 1 auto;
-  }
-
-  .hud-val { font-size: 0.6rem; }
-  .hud-category .hud-val { font-size: 0.68rem; }
-  .hud-icon { font-size: 0.85rem; }
-
-  .canvas-container {
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-  }
-
-  .touch-controls {
-    bottom: 0.5rem;
-    left: 0.5rem;
-    right: 0.5rem;
-  }
-
-  .touch-btn {
-    width: 48px;
-    height: 48px;
-    font-size: 1rem;
-  }
-
-  .touch-jump {
-    width: 56px;
-    height: 56px;
-    font-size: 1.2rem;
-  }
-
-  .touch-fire {
-    width: 44px;
-    height: 44px;
-    font-size: 1rem;
-  }
-
-  .results-card { margin: 1rem; padding: 2rem 1.5rem; }
-}
-
-@media (max-width: 400px) {
-  .game-hud {
-    gap: 0.45rem;
-    padding: 0.45rem 0.55rem;
-  }
-
-  .hud-val { font-size: 0.54rem; }
-  .hud-category .hud-val { font-size: 0.62rem; }
 }

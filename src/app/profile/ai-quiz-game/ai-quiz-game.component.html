@@ -1,136 +1,78 @@
-<section class="mario-game-section apple-section">
+<section class="mario-game-section apple-section" aria-label="Lantern Run">
   <div class="apple-container">
-
-    <!-- SETUP -->
-    @if (viewState === 'setup') {
-      <div class="section-header">
-        <div class="world-label">🕹 AI GAME LAB</div>
-        <h2 class="section-title">AI-Powered Mario Platformer</h2>
-        <p class="section-subtitle">
-          One Mario-inspired platformer, three ways to move — run on land, swim through the sea, or fly through the sky.
-          AI generates the levels, concepts, enemies, and rewards. You just play.
-        </p>
-      </div>
-
-      <div class="setup-card apple-card">
-        <div class="setup-inner">
-          <div class="setup-section">
-            <h3 class="setup-heading">Choose your mode</h3>
-            <div class="game-mode-grid">
-              @for (type of levelTypes; track type.value) {
-                <button class="game-mode-btn"
-                        [class.game-mode-btn--active]="selectedLevelType === type.value"
-                        [attr.aria-pressed]="selectedLevelType === type.value"
-                        (click)="selectLevelType(type.value)">
-                  <span class="game-mode-icon">{{ type.icon }}</span>
-                  <span class="game-mode-label">{{ type.label }}</span>
-                  <span class="game-mode-desc">{{ type.description }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="setup-section">
-            <h3 class="setup-heading">Choose your world</h3>
-            <div class="option-grid">
-              @for (cat of categories; track cat.value) {
-                <button class="option-btn"
-                        [class.option-btn--active]="selectedCategory === cat.value"
-                        [attr.aria-pressed]="selectedCategory === cat.value"
-                        (click)="selectedCategory = cat.value">
-                  <span class="option-icon">{{ cat.icon }}</span>
-                  <span class="option-label">{{ cat.label }}</span>
-                  <span class="option-desc">{{ cat.description }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="setup-section">
-            <h3 class="setup-heading">Difficulty</h3>
-            <div class="difficulty-row">
-              @for (d of difficulties; track d.value) {
-                <button class="diff-btn"
-                        [class.diff-btn--active]="selectedDifficulty === d.value"
-                        [attr.aria-pressed]="selectedDifficulty === d.value"
-                        [ngClass]="'diff-btn--' + d.color"
-                        (click)="selectedDifficulty = d.value">
-                  <span class="diff-label">{{ d.label }}</span>
-                  <span class="diff-desc">{{ d.description }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <button class="start-btn" (click)="startGame()">
-            <span aria-hidden="true">▶</span> Start Mission
-          </button>
-
-          <div class="controls-hint">
-            <span>{{ getControlsHint() }}</span>
-          </div>
+    @if (viewState !== 'playing') {
+      <div class="title-scene">
+        <div class="moon" aria-hidden="true"></div>
+        <div class="terrain" aria-hidden="true">
+          <i class="runner"></i>
+          @for (beacon of stages; track beacon.name; let i = $index) {
+            <i class="lamp" [style.right.%]="8 + (2 - i) * 8"
+               [class.lit]="viewState === 'setup' || i < stageIndex || (won && i === stageIndex)"></i>
+          }
+        </div>
+        <div class="title-content">
+          @if (viewState === 'setup') {
+            <div class="kicker">AI game lab</div>
+            <h2>Lantern <span>Run</span></h2>
+            <p>Three beacons have gone dark. Cross the valley, stomp the bugs and bring the mountain back to life.</p>
+            <button class="start-btn" (click)="startGame()">▶ Start run</button>
+            @if (playMode.bonusLives()) {
+              <div class="bonus">♥ +{{ playMode.bonusLives() }} from pixel tips</div>
+            }
+          } @else if (viewState === 'loading') {
+            <div class="kicker">Stage 0{{ stageIndex + 1 }} / 03</div>
+            <h2 class="stage-title">{{ stage.name }}</h2>
+            <p role="status">AI is building your route…</p>
+            <button class="start-btn" (click)="playNow()">Play local course now</button>
+          } @else {
+            <div class="kicker">{{ stage.name }} · {{ stageIndex + (won ? 1 : 0) }}/3 beacons lit</div>
+            <h2 class="stage-title">{{ won ? finalStage ? 'Valley restored!' : 'Beacon lit!' : 'Out of lives' }}</h2>
+            <p>{{ score }} points · {{ coins }} {{ coins === 1 ? 'coin' : 'coins' }} · {{ enemiesStomped }} {{ enemiesStomped === 1 ? 'bug' : 'bugs' }} squashed</p>
+            <button class="start-btn" (click)="startGame()">
+              {{ won && !finalStage ? 'Next · ' + stages[stageIndex + 1]?.name : 'New run' }} ▶
+            </button>
+            <button class="menu-btn" (click)="restartGame()">Title screen</button>
+          }
         </div>
       </div>
-    }
-
-    <!-- LOADING -->
-    @if (viewState === 'loading') {
-      <div class="loading-card apple-card" role="status" aria-live="polite">
-        <div class="loading-content">
-          <div class="loader-icon">🍄</div>
-          <h3>Generating {{ getLevelTypeLabel() }} level...</h3>
-          <p>AI is building the course — concepts, enemies, rewards, and difficulty curve</p>
-          <div class="loading-bar"><div class="loading-fill"></div></div>
-        </div>
-      </div>
-    }
-
-    <!-- PLAYING -->
-    @if (viewState === 'playing') {
+    } @else {
       <div class="game-wrapper" #gameWrapper [class.game-wrapper--fullscreen]="isFullscreen">
         <div class="game-hud">
-          <div class="hud-item">
-            <span class="hud-icon">❤️</span>
-            <span class="hud-val">{{ lives }}</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-icon">🪙</span>
-            <span class="hud-val">{{ coins }}</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-icon">⭐</span>
-            <span class="hud-val">{{ score }}</span>
-          </div>
-          <div class="hud-item hud-category">
-            <span class="hud-val">{{ getLevelTypeLabel() }}</span>
-          </div>
-          <button class="hud-fullscreen"
-                  type="button"
-                  aria-label="Game sound"
-                  [attr.aria-pressed]="soundOn"
-                  (click)="toggleSound()">
-            <span aria-hidden="true">{{ soundOn ? '🔊' : '🔇' }}</span>
+          <strong><span>0{{ stageIndex + 1 }}</span> {{ stage.name }}</strong>
+          <div class="lives" [attr.aria-label]="lives + ' lives'">♥ <b>{{ lives }}</b></div>
+          <div class="coins" [attr.aria-label]="coins + ' coins'"><i aria-hidden="true"></i> {{ coins }}</div>
+          <div class="score" [attr.aria-label]="score + ' points'">{{ score }} <small>PTS</small></div>
+          <button type="button" [attr.aria-label]="paused ? 'Resume' : 'Pause'" (click)="togglePause()">{{ paused ? '▶' : 'Ⅱ' }}</button>
+          <button type="button" aria-label="Game sound" [attr.aria-pressed]="soundOn" (click)="toggleSound()">
+            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+              <path d="M3 9h4l5-5v16l-5-5H3z"/>
+              <path [attr.d]="soundOn ? 'M16 8q4 4 0 8M19 4q8 8 0 16' : 'M16 9l6 6m0-6-6 6'"/>
+            </svg>
           </button>
-          <button class="hud-fullscreen"
-                  type="button"
-                  [attr.aria-label]="isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'"
-                  (click)="toggleFullscreen()">
-            <span aria-hidden="true">{{ isFullscreen ? '↙' : '↗' }}</span>
-            <span class="hud-fullscreen-label">{{ isFullscreen ? 'Exit' : 'Fullscreen' }}</span>
+          <button type="button" [attr.aria-label]="isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'" (click)="toggleFullscreen()">
+            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+              <path [attr.d]="isFullscreen ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5' : 'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5'"/>
+            </svg>
           </button>
         </div>
-
         <div class="canvas-container">
           <div class="canvas-stage">
             <canvas
               #gameCanvas
               tabindex="0"
               role="application"
-              [attr.aria-label]="'Platform game. ' + getControlsHint()"></canvas>
+              aria-label="Lantern Run. Move with arrows or A and D, jump with Space, sprint or fire with X, pause with Escape."></canvas>
+            @if (paused) {
+              <div class="pause-menu">
+                <h2>Paused</h2>
+                <button class="start-btn" (click)="togglePause()">▶ Resume</button>
+                <button class="menu-btn" (click)="restartGame()">Quit run</button>
+              </div>
+            }
           </div>
 
           <!-- Touch controls (mobile) -->
-          <div class="touch-controls" (contextmenu)="$event.preventDefault()">
+          <div class="touch-controls" [attr.inert]="paused ? '' : null" (contextmenu)="$event.preventDefault()">
             <!-- One pad owns both arrows: a thumb can slide ◀ → ▶ without lifting. -->
             <div class="touch-dpad" role="group" aria-label="Move"
                  (pointerdown)="padMove($event)" (pointermove)="padMove($event)"
@@ -145,59 +87,28 @@
                       (keyup)="handleControlKey($event, 'right', false)">▶</button>
             </div>
             <div class="touch-actions">
-              @if (selectedLevelType === 'sky') {
-                <button class="touch-btn touch-down"
-                        aria-label="Move down"
-                        (pointerdown)="touchDown(true)" (pointerup)="touchDown(false)" (pointercancel)="touchDown(false)"
-                        (keydown)="handleControlKey($event, 'down', true)"
-                        (keyup)="handleControlKey($event, 'down', false)">▼</button>
-              }
               <button class="touch-btn touch-jump"
-                      aria-label="Jump or move up"
+                      aria-label="Jump"
                       (pointerdown)="touchJump(true)" (pointerup)="touchJump(false)" (pointercancel)="touchJump(false)"
                       (keydown)="handleControlKey($event, 'jump', true)"
                       (keyup)="handleControlKey($event, 'jump', false)">▲</button>
               <button class="touch-btn touch-fire"
-                      aria-label="Use fire power"
+                      aria-label="Sprint or throw fireballs"
                       (pointerdown)="touchFire(true)" (pointerup)="touchFire(false)" (pointercancel)="touchFire(false)"
                       (keydown)="handleControlKey($event, 'fire', true)"
-                      (keyup)="handleControlKey($event, 'fire', false)">🔥</button>
+                      (keyup)="handleControlKey($event, 'fire', false)">X</button>
             </div>
           </div>
         </div>
       </div>
     }
 
-    <!-- RESULTS -->
-    @if (viewState === 'results') {
-      <div class="results-card apple-card" role="status" aria-live="polite">
-        <div class="results-inner">
-          <div class="results-badge">{{ won ? '🏆' : '💀' }}</div>
-          <h3 class="results-title">{{ won ? 'Level Complete!' : 'Game Over' }}</h3>
-          <p class="results-msg">{{ getResultMessage() }}</p>
-
-          <div class="results-stats">
-            <div class="stat-item">
-              <span class="stat-label">Score</span>
-              <span class="stat-value">{{ score }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Coins</span>
-              <span class="stat-value">{{ coins }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Enemies</span>
-              <span class="stat-value">{{ enemiesStomped }}</span>
-            </div>
-          </div>
-
-          <div class="results-actions">
-            <button class="start-btn" (click)="restartGame()">
-              <span aria-hidden="true">↻</span> Play Again
-            </button>
-          </div>
-        </div>
-      </div>
-    }
+    <div class="instructions">
+      <span><kbd>←</kbd> <kbd>→</kbd> Move</span>
+      <span><kbd>Space</kbd> Hold to jump higher</span>
+      <span><kbd>X</kbd> Sprint / fire</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </div>
+    <p class="touch-hint">Hold ▲ to jump higher. Hold X to sprint or throw fireballs.</p>
   </div>
 </section>

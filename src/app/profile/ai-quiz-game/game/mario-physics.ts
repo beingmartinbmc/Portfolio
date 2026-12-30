@@ -339,6 +339,16 @@ export function updatePhysics(
       continue;
     }
 
+    // Keep each wave near its spawn, even when the player stops to explore.
+    const leadingFoot = enemy.x + (enemy.vx > 0 ? enemy.w : 0) + enemy.vx;
+    const feet = enemy.y + enemy.h;
+    const checkpoint = level.checkpoint;
+    if ((checkpoint && leadingFoot >= checkpoint.x && leadingFoot < checkpoint.x + TILE) ||
+        Math.abs(enemy.x + enemy.vx - enemy.spawnX) > 2 * TILE ||
+        !allPlatforms.some(p => p.x <= leadingFoot && leadingFoot < p.x + p.w &&
+          p.y >= feet - 1 && p.y <= feet + 6)) {
+      enemy.vx *= -1;
+    }
     enemy.x += enemy.vx * (isWater ? 0.6 : 1);
 
     let hitWall = false;

@@ -45,7 +45,8 @@ export class MarioControls {
 
   private onKeyDown(e: KeyboardEvent): void {
     // Listeners are window-wide: never steal keys from text fields or browser shortcuts.
-    if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
     switch (e.code) {
       case 'ArrowLeft':
       case 'KeyA':

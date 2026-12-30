@@ -127,11 +127,25 @@ describe('mario-level-generator', () => {
       return generateToRaw('Easy', 'backend');
     }
 
-    it('accepts a procedurally generated layout (round-trip)', () => {
+    for (const difficulty of ['Easy', 'Medium', 'Hard']) {
+      it(`accepts a local ${difficulty} layout under the AI contract`, () => {
+        const { raw, config } = generateToRaw(difficulty, 'backend');
+        const result = validateAILevelData(raw, config);
+        expect(result.valid).withContext(result.issues.join('\n')).toBeTrue();
+      });
+    }
+
+    it('rejects malformed points, unsupported rewards and unsafe platform sizes', () => {
       const { raw, config } = validLevel();
-      const result = validateAILevelData(raw, config);
-      // Procedural generation should satisfy its own blueprint.
-      expect(result.valid).withContext(result.issues.join('\n')).toBeTrue();
+      expect(validateAILevelData({ ...raw, coins: [null] } as typeof raw, config).valid).toBeFalse();
+      raw.coins[0].x = '8';
+      expect(validateAILevelData(raw, config).valid).toBeFalse();
+      raw.coins[0].x = 8;
+      raw.questionBlocks[0].reward = 'other';
+      expect(validateAILevelData(raw, config).valid).toBeFalse();
+      raw.questionBlocks[0].reward = 'star';
+      raw.platforms[0].width = -1;
+      expect(validateAILevelData(raw, config).valid).toBeFalse();
     });
 
     it('flags out-of-bounds platforms', () => {

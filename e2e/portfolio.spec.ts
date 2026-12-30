@@ -34,6 +34,26 @@ test('starts in play mode and remembers the keyboard toggle', async ({ page }) =
   await expect(page.locator('.role-tabs button')).toHaveCount(2);
 });
 
+test('turns pixel tips into extra lives and plays a local course without the AI gateway', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/v1/openai-proxy', route => route.fulfill({ json: { choices: [] } }));
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Toss $1'}).click();
+  await page.locator('.wallet').click();
+  await page.getByRole('button', {name: /Start run/}).click();
+  await expect(page.locator('.lives')).toHaveAttribute('aria-label', '4 lives');
+  await expect(page.getByRole('application', {name: /Lantern Run/})).toBeFocused();
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('Space');
+  await expect(page.locator('.coins')).not.toHaveText('0');
+  await page.keyboard.up('Space');
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', {name: 'Paused'})).toBeVisible();
+  await page.getByRole('button', {name: 'Quit run'}).click();
+  await expect(page.getByRole('heading', {name: 'Lantern Run'})).toBeVisible();
+});
+
 test('explores projects, skills and Code world', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

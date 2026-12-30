@@ -172,7 +172,7 @@ function getLevelTypePrompt(levelType: LevelType): string {
   if (levelType === 'water') {
     return 'Water stage: underwater course with a swimmable route, continuous seabed, low-to-mid platforms, and dense coin trails that reward exploration. Avoid giant pits and keep room to swim.';
   }
-  return 'Ground stage: classic Mario overworld with solid footing, staged gaps, and a balanced mix of ground hazards and platforming.';
+  return 'Ground stage: side-scrolling mountain trail with solid footing, staged gaps, and a balanced mix of ground hazards and platforming.';
 }
 
 export interface LevelConfig {
@@ -267,6 +267,12 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
   const questionBlocks = data.questionBlocks ?? [];
   const enemies = data.enemies ?? [];
   const coins = data.coins ?? [];
+  // The gateway returns untyped JSON. Reject malformed collections and coordinates
+  // before they can produce invisible collisions or unbounded tile drawing loops.
+  if (![platforms, questionBlocks, enemies, coins].every(items => Array.isArray(items) &&
+      items.every(item => item && Number.isInteger(item.x) && Number.isInteger(item.y)))) {
+    return { valid: false, issues: ['Object coordinates must be finite integers.'] };
+  }
   const groundTiles = new Array(LEVEL_TILES_WIDE).fill(false);
   const pipeTiles = new Array(LEVEL_TILES_WIDE).fill(false);
   const enemyKeywords = new Set<string>();
@@ -280,6 +286,11 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
   }
 
   for (const p of platforms) {
+    if (!Number.isInteger(p.width) || p.width < 1 || p.width > LEVEL_TILES_WIDE ||
+        !['ground', 'pipe', 'brick'].includes(p.type ?? 'ground')) {
+      issues.push('Invalid platform type or width.');
+      continue;
+    }
     const width = Math.max(1, Math.floor(p.width || 1));
     const type = normalizePlatformType(p.type);
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(width)) {
@@ -291,8 +302,11 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
     }
     if (type === 'ground' && p.y === GROUND_ROW) {
       markCoveredTiles(groundTiles, p.x, width);
+    } else if (type === 'ground') {
+      issues.push('Ground must be on the floor row.');
     }
     if (type === 'pipe') {
+      if (width !== 2 || p.y < GROUND_ROW - 3 || p.y >= GROUND_ROW) issues.push('Invalid pipe dimensions.');
       pipeCount++;
       markCoveredTiles(pipeTiles, p.x, width);
       if (p.x <= SAFE_START_END_X || p.x >= SAFE_FINISH_START_X) {
@@ -301,7 +315,7 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
     }
     if (type === 'brick') {
       brickCount++;
-      if (!p.label) {
+      if (typeof p.label !== 'string' || !p.label.trim()) {
         issues.push(`Brick platform at (${p.x}, ${p.y}) is missing a label.`);
       }
       if (!inRange(p.y, guide.brickRows)) {
@@ -369,7 +383,8 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
     if (qb.x < 0 || qb.x >= LEVEL_TILES_WIDE || qb.y < 0 || qb.y >= LEVEL_ROWS) {
       issues.push(`Question block at (${qb.x}, ${qb.y}) is out of bounds.`);
     }
-    if (!qb.keyword) {
+    if (!['star', 'coin', 'mushroom'].includes(qb.reward ?? '')) issues.push('Unknown block reward.');
+    if (typeof qb.keyword !== 'string' || !qb.keyword.trim()) {
       issues.push(`Question block at (${qb.x}, ${qb.y}) is missing a keyword.`);
     }
     if (!inRange(qb.y, guide.questionRows)) {
@@ -403,7 +418,8 @@ export function validateAILevelData(data: RawLevelData, config: LevelConfig): Le
     if (pipeTiles[Math.floor(enemy.x)]) {
       issues.push(`Enemy at x=${enemy.x} overlaps a pipe footprint.`);
     }
-    if (!enemy.keyword) {
+    if (enemy.type !== 'goomba' && enemy.type !== 'koopa') issues.push('Unknown enemy type.');
+    if (typeof enemy.keyword !== 'string' || !enemy.keyword.trim()) {
       issues.push(`Enemy at x=${enemy.x} is missing a keyword.`);
     } else if (enemyKeywords.has(enemy.keyword)) {
       issues.push(`Enemy keyword "${enemy.keyword}" must be unique.`);
@@ -458,9 +474,10 @@ export function buildLevelFromData(data: RawLevelData, config: LevelConfig): Lev
   if (data.platforms) {
     for (const p of data.platforms) {
       const type = normalizePlatformType(p.type);
+      const height = type === 'pipe' ? Math.max(1, GROUND_ROW - p.y) : type === 'ground' ? 2 : 1;
       const plat = new Platform(
         p.x * TILE, p.y * TILE,
-        (p.width || 1) * TILE, TILE * (type === 'ground' ? 2 : 1),
+        (p.width || 1) * TILE, TILE * height,
         type
       );
       if (type === 'brick') {
@@ -522,8 +539,14 @@ export function generateProceduralLevel(config: LevelConfig): Level {
   const levelH = LEVEL_ROWS * TILE;
   const gY = GROUND_ROW * TILE;
 
-  // Ground with gaps
-  const targetGapCount = getTargetCount(guide.gapCount);
+  // Space obstacles by jump distance, leaving room for a running start on both sides.
+  const route = levelType !== 'ground' ? null : config.difficulty === 'Hard'
+    ? { gaps: [16, 32, 55, 73], pipes: [24, 41, 64, 82], ledges: [9, 19, 27, 36, 46, 59, 68, 77, 86], boxes: [6, 12, 29, 44, 50, 61, 85] }
+    : config.difficulty === 'Medium'
+    ? { gaps: [18, 43, 68], pipes: [30, 56, 81], ledges: [10, 23, 36, 48, 60, 74, 85], boxes: [6, 13, 26, 34, 50, 64, 73, 87] }
+    : { gaps: [21, 64], pipes: [36, 77], ledges: [10, 25, 43, 55, 82], boxes: [6, 15, 30, 41, 46, 53, 59, 70, 86] };
+
+  const targetGapCount = route?.gaps.length ?? getTargetCount(guide.gapCount);
   const plannedGaps: { start: number; width: number }[] = [];
   const gapStartMin = SAFE_START_END_X + 5;
   const gapStartMax = SAFE_FINISH_START_X - 6;
@@ -535,7 +558,7 @@ export function generateProceduralLevel(config: LevelConfig): Level {
     const rawStart = gapStartMin + i * gapSpacing + jitter;
     const previousGap = plannedGaps[plannedGaps.length - 1];
     const minStart = previousGap ? previousGap.start + previousGap.width + 6 : gapStartMin;
-    const start = Math.min(Math.max(rawStart, minStart), gapStartMax - width);
+    const start = route?.gaps[i] ?? Math.min(Math.max(rawStart, minStart), gapStartMax - width);
     plannedGaps.push({ start, width });
   }
 
@@ -551,11 +574,11 @@ export function generateProceduralLevel(config: LevelConfig): Level {
   }
 
   // Pipes
-  const pipeCount = getTargetCount(guide.pipeCount);
+  const pipeCount = route?.pipes.length ?? getTargetCount(guide.pipeCount);
   const pipePositions: number[] = [];
   const pipeSpacing = Math.floor((LEVEL_TILES_WIDE - 26) / (pipeCount + 1));
   for (let i = 0; i < pipeCount; i++) {
-    const px = 12 + pipeSpacing * (i + 1);
+    const px = route?.pipes[i] ?? 12 + pipeSpacing * (i + 1);
     const ph = 2 * TILE;
     platforms.push(new Platform(px * TILE, gY - ph, TILE * 2, ph, 'pipe'));
     pipePositions.push(px);
@@ -570,12 +593,9 @@ export function generateProceduralLevel(config: LevelConfig): Level {
   // Floating brick platforms with category labels
   const brickCount = getTargetCount(guide.brickCount);
   for (let i = 0; i < brickCount; i++) {
-    let bx: number;
-    let attempts = 0;
-    do { bx = 8 + Math.floor(Math.random() * (LEVEL_TILES_WIDE - 16)); attempts++; }
-    while (isNearPipe(bx) && attempts < 20);
-    const by = guide.brickRows.min + Math.floor(Math.random() * (guide.brickRows.max - guide.brickRows.min + 1));
-    const bw = 2 + Math.floor(Math.random() * 3);
+    const bx = route?.ledges[i] ?? 8 + Math.floor(Math.random() * (LEVEL_TILES_WIDE - 16));
+    const by = route ? 9 - i % 2 : guide.brickRows.min + Math.floor(Math.random() * (guide.brickRows.max - guide.brickRows.min + 1));
+    const bw = route ? 2 : 2 + Math.floor(Math.random() * 3);
     const brick = new Platform(bx * TILE, by * TILE, bw * TILE, TILE, 'brick');
     brick.label = keywordAt(keywords, kwIdx);
     kwIdx++;
@@ -599,14 +619,14 @@ export function generateProceduralLevel(config: LevelConfig): Level {
   }
 
   // Question blocks with category keywords
-  const qCount = getTargetCount(guide.questionCount);
+  const qCount = route?.boxes.length ?? getTargetCount(guide.questionCount);
   const spacing = Math.floor((LEVEL_TILES_WIDE - 14) / (qCount + 1));
   const rewards = assignRewards(qCount);
   for (let i = 0; i < qCount; i++) {
-    let qx = 6 + spacing * (i + 1) + Math.floor(Math.random() * 3 - 1);
-    if (isNearPipe(qx)) qx += 4;
-    const qy = guide.questionRows.min + Math.floor(Math.random() * (guide.questionRows.max - guide.questionRows.min + 1));
-    const qb = new QuestionBlock(qx * TILE, qy * TILE, rewards[i] ?? 'coin');
+    const qx = route?.boxes[i] ?? 6 + spacing * (i + 1) + Math.floor(Math.random() * 3 - 1);
+    const qy = route ? 8 : guide.questionRows.min + Math.floor(Math.random() * (guide.questionRows.max - guide.questionRows.min + 1));
+    const reward = route && (i === 0 || i === 2) ? 'mushroom' : rewards[i] ?? 'coin';
+    const qb = new QuestionBlock(qx * TILE, qy * TILE, reward);
     qb.keyword = keywordAt(keywords, kwIdx);
     kwIdx++;
     questionBlocks.push(qb);
@@ -621,6 +641,7 @@ export function generateProceduralLevel(config: LevelConfig): Level {
     requireKoopa: zone.requireKoopa === true,
   }));
 
+  const occupied = new Set<number>();
   zones.forEach(zone => {
     const zoneWidth = zone.end - zone.start;
     const step = Math.max(3, Math.floor(zoneWidth / (zone.count + 1)));
@@ -628,25 +649,11 @@ export function generateProceduralLevel(config: LevelConfig): Level {
     for (let i = 0; i < zone.count; i++) {
       let ex = zone.start + step * (i + 1) + Math.floor(Math.random() * 2 - 1);
       ex = Math.max(zone.start, Math.min(zone.end - 1, ex));
-      // Ensure the enemy lands on solid, pipe-free ground (matching the
-      // validator's placement rules). If the preferred spot is on a pipe or
-      // over a gap, scan the rest of the zone for the nearest valid tile.
-      if (isNearPipe(ex) || isOverGap(ex)) {
-        let placed = -1;
-        for (let off = 1; off <= zoneWidth; off++) {
-          const right = ex + off;
-          const left = ex - off;
-          if (right <= zone.end - 1 && !isNearPipe(right) && !isOverGap(right)) {
-            placed = right;
-            break;
-          }
-          if (left >= zone.start && !isNearPipe(left) && !isOverGap(left)) {
-            placed = left;
-            break;
-          }
-        }
-        if (placed >= 0) ex = placed;
-      }
+      const available = (tile: number) => !occupied.has(tile) && !isOverGap(tile) && !pipePositions.some(px => tile === px || tile === px + 1);
+      const spots = Array.from({length: zoneWidth + 1}, (_, index) => zone.start + index)
+        .filter(available).sort((a, b) => Math.abs(a - ex) - Math.abs(b - ex));
+      ex = spots.find(x => !isNearPipe(x) && !occupied.has(x - 1) && !occupied.has(x + 1)) ?? spots[0] ?? ex;
+      occupied.add(ex);
       const mustUseKoopa: boolean = zone.requireKoopa && !koopaPlaced && i === zone.count - 1;
       const type: EnemyType = mustUseKoopa || Math.random() < zone.koopaChance ? 'koopa' : 'goomba';
       const enemy = new Enemy(ex * TILE, (GROUND_ROW - 1) * TILE, type);
@@ -657,15 +664,25 @@ export function generateProceduralLevel(config: LevelConfig): Level {
     }
   });
 
-  // Coins
   const coinCount = getTargetCount(guide.coinCount);
-  for (let i = 0; i < coinCount; i++) {
-    let cx: number;
-    let attempts = 0;
-    do { cx = 5 + Math.floor(Math.random() * (LEVEL_TILES_WIDE - 10)); attempts++; }
-    while (isNearPipe(cx) && attempts < 15);
-    const cy = guide.coinRows.min + Math.floor(Math.random() * (guide.coinRows.max - guide.coinRows.min + 1));
-    coins.push(new Coin(cx * TILE + TILE * 0.25, cy * TILE + TILE * 0.25));
+  if (route) {
+    const place = (x: number, y: number) => coins.push(new Coin((x + .25) * TILE, (y + .25) * TILE));
+    // Low coins teach the first jump. Arcs mark the safe line over a hazard.
+    for (const x of [4, 5, 6]) place(x, 10);
+    for (const x of [...route.gaps, ...route.pipes]) {
+      [9, 8, 8, 9].forEach((y, i) => place(x + i - 1, y));
+    }
+    for (const x of route.ledges) {
+      if (coins.length >= coinCount) break;
+      place(x, 7);
+      place(x + 1, 7);
+    }
+  } else {
+    for (let i = 0; i < coinCount; i++) {
+      const x = 5 + Math.floor(Math.random() * (LEVEL_TILES_WIDE - 10));
+      const y = guide.coinRows.min + Math.floor(Math.random() * (guide.coinRows.max - guide.coinRows.min + 1));
+      coins.push(new Coin((x + .25) * TILE, (y + .25) * TILE));
+    }
   }
 
   const flagPole = new FlagPole(FLAG_POLE_X * TILE, 3 * TILE, (GROUND_ROW - 3) * TILE);
@@ -674,7 +691,9 @@ export function generateProceduralLevel(config: LevelConfig): Level {
 }
 
 export function createPlayer(): Player {
-  return new Player(PLAYER_START_X * TILE, PLAYER_START_Y * TILE - TILE);
+  const player = new Player(PLAYER_START_X * TILE, PLAYER_START_Y * TILE);
+  player.onGround = true;
+  return player;
 }
 
 const CATEGORY_DESCRIPTIONS: Record<string, { domain: string; techExamples: string; bugExamples: string }> = {
@@ -733,7 +752,7 @@ export function getLevelGenerationPrompt(category: string, difficulty: string, r
     .map(zone => `   - ${zone.label} (x=${zone.start}-${zone.end}): ${zone.note}; ${zone.min}-${zone.max} enemies${zone.requireKoopa ? '; at least 1 koopa' : ''}`)
     .join('\n');
 
-  return `You are a game level designer building a Mario-style platformer level for a "${cat.domain}" themed world at "${difficulty}" difficulty.
+  return `You are a game level designer building a side-scrolling platformer level for a "${cat.domain}" themed world at "${difficulty}" difficulty.
 
 Your output will be checked by a strict validator. Generate a level that is fun, playable, and already satisfies the validation rules.
 
@@ -774,7 +793,7 @@ PLACE THESE ELEMENTS (all x/y in tile units):
    Examples: ${cat.techExamples}
 
 5. ENEMIES: ${getGuideLabel(guide.enemyCount)} enemies at y=${GROUND_ROW - 1} (on ground). Type "goomba" or "koopa".
-   CRITICAL — distribute enemies in staged zones like a real Mario level:
+   CRITICAL — distribute enemies in staged zones along the route:
 ${zoneGuide}
    Within each zone, space enemies at least 3 tiles apart except for intentional 2-enemy pairs.
    Never put more than 3 enemies within a 6-tile span.
@@ -786,6 +805,8 @@ ${zoneGuide}
 6. COINS: ${getGuideLabel(guide.coinCount)} coins at y=${guide.coinRows.min}-${guide.coinRows.max}. Scatter them across the full route.
 
 7. FLAG POLE: {"x": ${FLAG_POLE_X}}
+
+Use integer coordinates. Keep takeoffs and landings clear. For ground courses put pipes at y=10 and keep blocks off the jump arcs across gaps. Arrange coins in reachable trails over hazards. Avoid overlapping objects.
 
 Return ONLY valid JSON, no explanation. Exact format:
 {
