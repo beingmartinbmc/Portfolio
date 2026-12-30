@@ -54,6 +54,7 @@ EDUCATION:
 - Publication: "Real Time Region-Based Umpire Pose Identification", International Journal of Control and Automation, 2020
 
 PROJECTS:
+- Pocket Orbit (${PROJECT_LINKS.pocketOrbit}) offers eight free browser games built with JavaScript and Canvas. Players can save games for offline play and keep their favorites and personal bests on their device.
 - Algorithm Atlas (${PROJECT_LINKS.algorithmAtlas}) offers 150 interactive JavaScript walkthroughs for sorting, trees, graphs and backtracking.
 - Epic (${PROJECT_LINKS.epic}) links answers to passages from 12 sacred texts.
 - DateSense (${PROJECT_LINKS.dateSense}) analyzes screenshots and transcripts through an AI gateway using the OpenAI API. It offers eight reply tones and keeps the latest report in browser session storage.

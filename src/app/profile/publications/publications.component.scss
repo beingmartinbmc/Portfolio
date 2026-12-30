@@ -1,8 +1,10 @@
 @use 'shared' as *;
 
-.quest-grid, .powerup-grid {
+.quest-grid, .powerup-grid, .side-quests-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quest-grid, .powerup-grid {
   gap: 1rem;
   align-items: start;
 }
@@ -54,15 +56,13 @@ strong { font-size: 1.3rem; letter-spacing: -.02em; line-height: 1.25; }
   strong + span { display: block; font-size: .92rem; font-weight: 450; color: var(--muted); }
 }
 @media (max-width: 800px) {
-  .quest-grid, .powerup-grid { grid-template-columns: 1fr; }
+  .quest-grid, .powerup-grid, .side-quests-grid { grid-template-columns: 1fr; }
   .disclosure { padding: 1rem; }
   .quest-body { padding: 0 1rem 1rem; }
 }
 
 .side-quests-grid {
   margin-top: 2rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1.4rem;
 }
 
@@ -175,6 +175,13 @@ strong { font-size: 1.3rem; letter-spacing: -.02em; line-height: 1.25; }
 }
 
 /* Screen backgrounds */
+.orbit-screen {
+  background:
+    radial-gradient(circle, #d6ffea99 1px, transparent 1.5px) 0 0 / 97px 73px,
+    radial-gradient(circle, #93dcff80 1px, transparent 1.5px) 23px 15px / 71px 103px,
+    radial-gradient(ellipse at 50% 20%, #12534c, #08132c 75%);
+}
+
 .algo-screen {
   background: linear-gradient(135deg, #0f1f45 0%, #1e1b4b 50%, #0c2030 100%);
 }
