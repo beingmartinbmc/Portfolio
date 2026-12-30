@@ -95,7 +95,26 @@ test('exposes semantic navigation and SEO discovery files', async ({ page, reque
 });
 
 test.describe('mobile and accessibility preferences', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('touch sound control shares the game preference and survives reload @smoke', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/api/v1/openai-proxy', route => route.fulfill({ json: { choices: [] } }));
+    await page.goto('/');
+    const sound = page.getByRole('button', { name: 'Sound effects', exact: true });
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await sound.tap();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', {name: 'Toss $1'}).tap();
+    await page.locator('.wallet').tap();
+    await page.getByRole('button', { name: /Start run/ }).tap();
+    const gameSound = page.getByRole('button', { name: 'Game sound' });
+    await expect(gameSound).toHaveAttribute('aria-pressed', 'true');
+    await gameSound.tap();
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  });
 
   test('opens mobile navigation and honors reduced motion', async ({ page }) => {
     // `test.use({ reducedMotion })` is not applied by the installed Playwright, so emulate explicitly.

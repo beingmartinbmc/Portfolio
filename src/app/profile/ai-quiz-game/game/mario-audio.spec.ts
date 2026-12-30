@@ -1,22 +1,16 @@
-import { MarioAudio } from './mario-audio';
+import { MarioAudio, setMarioAudioContext } from './mario-audio';
 
-/**
- * The audio module lazily creates and caches a single AudioContext at module
- * scope, so we cannot reliably count oscillators per test under random order.
- * These tests install a fake Web Audio API and assert the public contract:
- * every sound runs to completion without throwing (exercising each code path).
- */
 describe('MarioAudio', () => {
-  let originalAudioContext: any;
+  let start: jasmine.Spy;
 
   beforeEach(() => {
-    originalAudioContext = (window as any).AudioContext;
+    start = jasmine.createSpy('start');
 
     const makeOsc = () => ({
       type: 'square',
       frequency: { value: 0 },
       connect: (node: any) => node,
-      start: () => undefined,
+      start,
       stop: () => undefined,
     });
 
@@ -28,20 +22,16 @@ describe('MarioAudio', () => {
       connect: (node: any) => node,
     });
 
-    (window as any).AudioContext = function FakeAudioContext() {
-      return {
-        state: 'running',
-        currentTime: 0,
-        destination: {},
-        resume: () => undefined,
-        createOscillator: makeOsc,
-        createGain: makeGain,
-      };
-    };
+    setMarioAudioContext({
+      currentTime: 0,
+      destination: {},
+      createOscillator: makeOsc,
+      createGain: makeGain,
+    } as unknown as AudioContext);
   });
 
   afterEach(() => {
-    (window as any).AudioContext = originalAudioContext;
+    setMarioAudioContext(null);
   });
 
   const sounds: (keyof typeof MarioAudio)[] = [
@@ -50,16 +40,16 @@ describe('MarioAudio', () => {
   ];
 
   sounds.forEach((sound) => {
-    it(`${sound}() runs without throwing`, () => {
-      expect(() => MarioAudio[sound]()).not.toThrow();
+    it(`${sound}() uses the shared audio context`, () => {
+      MarioAudio[sound]();
+      expect(start).toHaveBeenCalled();
     });
   });
 
-  it('handles repeated invocations', () => {
-    expect(() => {
-      MarioAudio.coin();
-      MarioAudio.coin();
-      MarioAudio.stomp();
-    }).not.toThrow();
+  it('does not schedule any tones after muting', () => {
+    setMarioAudioContext(null);
+    MarioAudio.coin();
+    MarioAudio.brickBump();
+    expect(start).not.toHaveBeenCalled();
   });
 });

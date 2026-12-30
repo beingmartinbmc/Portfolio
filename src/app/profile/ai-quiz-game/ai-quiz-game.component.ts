@@ -4,7 +4,7 @@ import { firstValueFrom, Subject, takeUntil, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { createOpenAiProxyRequest, getAiResponseText } from '../../config/api-config';
 import { MarioEngine } from './game/mario-engine';
-import { setMarioAudioMuted } from './game/mario-audio';
+import { setMarioAudioContext } from './game/mario-audio';
 import {
   generateProceduralLevel, parseLevelFromAI, buildLevelFromData,
   getLevelGenerationPrompt, validateAILevelData, LevelConfig
@@ -75,8 +75,8 @@ export class AiQuizGameComponent implements OnDestroy {
     private achievementsService: AchievementsService,
     private audio: AudioService,
   ) {
-    this.audio.enabled$.pipe(takeUntil(this.destroy$)).subscribe(enabled => {
-      setMarioAudioMuted(!enabled);
+    this.audio.enabled$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      if (this.viewState === 'playing' || this.viewState === 'loading') this.syncSound();
       this.cdr.markForCheck();
     });
   }
@@ -89,6 +89,10 @@ export class AiQuizGameComponent implements OnDestroy {
     this.audio.toggle();
   }
 
+  private syncSound(): void {
+    setMarioAudioContext(this.soundOn ? this.audio.ensureContext() : null);
+  }
+
   ngOnDestroy(): void {
     this.destroyed = true;
     this.destroy$.next();
@@ -98,6 +102,7 @@ export class AiQuizGameComponent implements OnDestroy {
 
   async startGame(): Promise<void> {
     if (this.viewState === 'loading' || this.viewState === 'playing') return;
+    this.syncSound();
     if (this.won && !this.finalStage) {
       this.stageIndex++;
     } else {
@@ -196,6 +201,7 @@ export class AiQuizGameComponent implements OnDestroy {
       this.engine?.pause();
       this.padRelease();
     } else {
+      this.syncSound();
       this.engine?.resume();
       this.canvasRef.nativeElement.focus({ preventScroll: true });
     }
@@ -351,6 +357,7 @@ export class AiQuizGameComponent implements OnDestroy {
   }
 
   private stopActiveGame(): void {
+    setMarioAudioContext(null);
     this.engine?.stop();
     this.engine = null;
     this.inView = true;

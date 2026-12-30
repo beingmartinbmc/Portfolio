@@ -16,7 +16,7 @@ describe('Avatar3dComponent', () => {
 
   beforeEach(async () => {
     achievements = jasmine.createSpyObj('AchievementsService', ['trackAiQuestion']);
-    audio = jasmine.createSpyObj('AudioService', ['play']);
+    audio = jasmine.createSpyObj('AudioService', ['play', 'ensureContext', 'setVoiceEnabled']);
 
     // Headless Chrome may expose software WebGL on Linux but not macOS. Keep
     // component tests deterministic and exercise the unavailable-WebGL path.
@@ -129,6 +129,7 @@ describe('Avatar3dComponent', () => {
 
       expect(achievements.trackAiQuestion).toHaveBeenCalled();
       expect(audio.play).toHaveBeenCalledWith('jump');
+      expect(audio.ensureContext).toHaveBeenCalled();
       expect(component.isTyping).toBeTrue();
 
       const aiReq = httpMock.expectOne(environment.aiApiUrl);
@@ -211,21 +212,49 @@ describe('Avatar3dComponent', () => {
       expect(component.ttsEnabled).toBeFalse();
       component.toggleTTS();
       expect(component.ttsEnabled).toBeTrue();
+      expect(audio.setVoiceEnabled).toHaveBeenCalledWith(true);
       expect(stopSpy).not.toHaveBeenCalled();
       component.toggleTTS();
       expect(component.ttsEnabled).toBeFalse();
+      expect(audio.setVoiceEnabled).toHaveBeenCalledWith(false);
       expect(stopSpy).toHaveBeenCalled();
     });
 
     it('stopSpeech tears down any active audio', () => {
-      const fakeAudio = jasmine.createSpyObj('HTMLAudioElement', ['pause']);
-      fakeAudio.currentTime = 5;
-      fakeAudio.src = 'blob:fake';
-      (component as any).currentAudio = fakeAudio;
-      spyOn(URL, 'revokeObjectURL');
+      const fakeAudio = jasmine.createSpyObj<AudioBufferSourceNode>('source', ['stop']);
+      fakeAudio.buffer = new AudioBuffer({ length: 1, sampleRate: 44100 });
+      component['currentAudio'] = fakeAudio;
       component.isSpeaking = true;
       component.stopSpeech();
-      expect(fakeAudio.pause).toHaveBeenCalled();
+      expect(fakeAudio.stop).toHaveBeenCalled();
+      expect(component.isSpeaking).toBeFalse();
+    });
+
+    function mockVoicePlayback() {
+      const source = jasmine.createSpyObj<AudioBufferSourceNode>('source', ['start', 'connect', 'stop']);
+      const ctx = jasmine.createSpyObj<AudioContext>('context', ['createBufferSource', 'decodeAudioData']);
+      const buffer = new AudioBuffer({ length: 1, sampleRate: 44100 });
+      ctx.createBufferSource.and.returnValue(source);
+      ctx.decodeAudioData.and.resolveTo(buffer);
+      audio.ensureContext.and.returnValue(ctx);
+      return { source, buffer };
+    }
+
+    it('never starts a voice response muted while decoding', async () => {
+      const { source } = mockVoicePlayback();
+      const playback = component['playAudioBlob'](new Blob(['audio']));
+      component.stopSpeech();
+      await playback;
+      expect(source.start).not.toHaveBeenCalled();
+    });
+
+    it('plays a decoded reply on the already activated audio context', async () => {
+      const { source, buffer } = mockVoicePlayback();
+      component.isSpeaking = true;
+      await component['playAudioBlob'](new Blob(['audio']));
+      expect(source.buffer).toBe(buffer);
+      expect(source.start).toHaveBeenCalledTimes(1);
+      source.onended?.(new Event('ended'));
       expect(component.isSpeaking).toBeFalse();
     });
 

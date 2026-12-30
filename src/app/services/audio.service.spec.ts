@@ -25,6 +25,22 @@ describe('AudioService', () => {
     expect(makeService().enabled).toBeTrue();
   });
 
+  it('resumes the same context after a phone interruption and replaces a closed one', () => {
+    const service = makeService();
+    const interrupted = { state: 'interrupted', resume: jasmine.createSpy().and.resolveTo() };
+    const replacement = { state: 'running' };
+    const ctor = spyOn(window, 'AudioContext').and.returnValues(
+      interrupted as unknown as AudioContext, replacement as AudioContext
+    );
+    expect(service.ensureContext()).toBe(interrupted as unknown as AudioContext);
+    expect(interrupted.resume).toHaveBeenCalledTimes(1);
+    interrupted.state = 'running';
+    expect(service.ensureContext()).toBe(interrupted as unknown as AudioContext);
+    expect(ctor).toHaveBeenCalledTimes(1);
+    interrupted.state = 'closed';
+    expect(service.ensureContext()).toBe(replacement as AudioContext);
+  });
+
   it('toggles state and persists the new value', () => {
     const service = makeService();
     service.toggle();

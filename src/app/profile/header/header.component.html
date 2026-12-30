@@ -27,6 +27,16 @@
       </div>
     </div>
     <div class="nav-actions">
+      @if (playMode.enabled()) {
+        <button type="button" class="play-toggle sound-toggle" aria-label="Sound effects"
+                [attr.aria-pressed]="soundOn()" [title]="soundOn() ? 'Mute sound effects' : 'Enable sound effects'"
+                (click)="audio.toggle()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-5v16l-5-5H3z"/>
+            <path [attr.d]="soundOn() ? 'M16 8q4 4 0 8M19 4q8 8 0 16' : 'M16 9l6 6m0-6-6 6'"/>
+          </svg>
+        </button>
+      }
       <button type="button" class="play-toggle" aria-label="Play mode" [attr.aria-pressed]="playMode.enabled()"
               [title]="playMode.enabled() ? 'Turn off play mode' : 'Play mode · XP, achievements and sounds'"
               (click)="playMode.toggle()">

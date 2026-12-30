@@ -62,7 +62,7 @@ export class Avatar3dComponent implements OnInit, OnDestroy {
   // Text-to-Speech functionality
   public isSpeaking = false;
   public ttsEnabled = false;
-  private currentAudio?: HTMLAudioElement;
+  private currentAudio?: AudioBufferSourceNode;
   private ttsRequest?: Subscription;
   private readonly ttsCache = new Map<string, Blob>();
   private ttsCacheBytes = 0;
@@ -135,6 +135,7 @@ export class Avatar3dComponent implements OnInit, OnDestroy {
     
     // Stop any ongoing speech and cleanup
     this.stopSpeech();
+    if (this.ttsEnabled) this.audioService.setVoiceEnabled(false);
   }
 
   private initThreeJS(): boolean {
@@ -374,6 +375,7 @@ export class Avatar3dComponent implements OnInit, OnDestroy {
     this.userInput = '';
     this.achievementsService.trackAiQuestion();
     this.audioService.play('jump');
+    if (this.ttsEnabled) this.audioService.ensureContext();
 
     this.isTyping = true;
     
@@ -537,45 +539,36 @@ export class Avatar3dComponent implements OnInit, OnDestroy {
     this.ttsCacheBytes += audio.size;
   }
 
-  private playAudioBlob(audioBlob: Blob): void {
-    const audioUrl = URL.createObjectURL(audioBlob);
-    this.currentAudio = new Audio(audioUrl);
-    
-    // Optimize for fastest playback
-    this.currentAudio.preload = 'auto';
-    this.currentAudio.volume = 1.0;
-    
-    // Set up event handlers
-    this.currentAudio.onplay = () => {
-      this.isSpeaking = true;
+  private async playAudioBlob(audioBlob: Blob): Promise<void> {
+    const ctx = this.audioService.ensureContext();
+    if (!ctx) {
+      this.stopSpeech();
+      return;
+    }
+    const source = ctx.createBufferSource();
+    this.currentAudio = source;
+    const finish = () => {
+      if (source !== this.currentAudio) return;
+      this.currentAudio = undefined;
+      this.isSpeaking = false;
       this.cdr.markForCheck();
     };
-
-    this.currentAudio.onended = () => {
-      this.isSpeaking = false;
-      this.cleanupAudio();
-      this.cdr.markForCheck();
-    };
-
-    this.currentAudio.onerror = (error) => {
-      console.error('Audio playback error:', error);
-      this.isSpeaking = false;
-      this.cleanupAudio();
-      this.cdr.markForCheck();
-    };
-    
-    // Play immediately - no await
-    this.currentAudio.play().catch(error => {
-      console.error('Audio play error:', error);
-      this.isSpeaking = false;
-      this.cleanupAudio();
-      this.cdr.markForCheck();
-    });
+    try {
+      const buffer = await ctx.decodeAudioData(await audioBlob.arrayBuffer());
+      // Voice may have been muted or replaced while the response was decoding.
+      if (source !== this.currentAudio) return;
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.onended = finish;
+      source.start();
+    } catch {
+      finish();
+    }
   }
-
 
   public toggleTTS(): void {
     this.ttsEnabled = !this.ttsEnabled;
+    this.audioService.setVoiceEnabled(this.ttsEnabled);
     if (!this.ttsEnabled) {
       this.stopSpeech();
     }
@@ -584,23 +577,11 @@ export class Avatar3dComponent implements OnInit, OnDestroy {
   public stopSpeech(): void {
     this.ttsRequest?.unsubscribe();
     this.ttsRequest = undefined;
-    // Stop regular audio
-    if (this.currentAudio) {
-      this.currentAudio.pause();
-      this.currentAudio.currentTime = 0;
-      this.cleanupAudio();
-    }
-    
+    const source = this.currentAudio;
+    this.currentAudio = undefined;
+    if (source?.buffer) source.stop();
     this.isSpeaking = false;
     this.cdr.markForCheck();
-  }
-
-  private cleanupAudio(): void {
-    if (this.currentAudio) {
-      // Revoke the object URL to free memory
-      URL.revokeObjectURL(this.currentAudio.src);
-      this.currentAudio = undefined;
-    }
   }
 
   private onWindowResize(): void {
