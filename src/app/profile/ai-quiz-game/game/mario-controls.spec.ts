@@ -74,6 +74,16 @@ describe('MarioControls', () => {
   });
 
   describe('touch controls', () => {
+    it('delivers a quick jump tap to the next frame exactly once', () => {
+      controls.setTouchJump(true);
+      controls.setTouchJump(false);
+      expect(controls.getState().jump).toBeTrue();
+      expect(controls.getState().jump).toBeFalse();
+      controls.setTouchJump(true);
+      controls.reset();
+      expect(controls.getState().jump).toBeFalse();
+    });
+
     it('sets each direction independently', () => {
       controls.setTouchLeft(true);
       controls.setTouchRight(true);

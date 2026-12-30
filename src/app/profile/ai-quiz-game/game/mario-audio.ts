@@ -1,21 +1,14 @@
 let audioCtx: AudioContext | null = null;
-let muted = false;
 
-/** Game sounds follow the site-wide sound toggle (AudioService), which is off by default. */
-export function setMarioAudioMuted(value: boolean): void {
-  muted = value;
-}
-
-function ctx(): AudioContext {
-  if (!audioCtx) audioCtx = new AudioContext();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
+/** Animation frames cannot unlock audio on iOS. Use the context activated by the player's tap. */
+export function setMarioAudioContext(context: AudioContext | null): void {
+  audioCtx = context;
 }
 
 function playTone(freq: number, duration: number, type: OscillatorType = 'square', vol = 0.12): void {
-  if (muted) return;
+  const ac = audioCtx;
+  if (!ac) return;
   try {
-    const ac = ctx();
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = type;
@@ -29,9 +22,9 @@ function playTone(freq: number, duration: number, type: OscillatorType = 'square
 }
 
 function playSequence(notes: [number, number][], type: OscillatorType = 'square', vol = 0.10): void {
-  if (muted) return;
+  const ac = audioCtx;
+  if (!ac) return;
   try {
-    const ac = ctx();
     let t = ac.currentTime;
     for (const [freq, dur] of notes) {
       const osc = ac.createOscillator();

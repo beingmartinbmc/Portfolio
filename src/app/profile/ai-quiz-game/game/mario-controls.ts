@@ -8,6 +8,7 @@ export interface InputState {
 }
 
 export class MarioControls {
+  private pendingJump = false;
   private state: InputState = { left: false, right: false, jump: false, fire: false, run: false, down: false };
   private keydownHandler: (e: KeyboardEvent) => void;
   private keyupHandler: (e: KeyboardEvent) => void;
@@ -29,16 +30,23 @@ export class MarioControls {
   }
 
   reset(): void {
+    this.pendingJump = false;
     this.state = { left: false, right: false, jump: false, fire: false, run: false, down: false };
   }
 
   getState(): InputState {
-    return { ...this.state };
+    // A quick tap can begin and end between frames, losing both the jump and its sound.
+    const jump = this.state.jump || this.pendingJump;
+    this.pendingJump = false;
+    return { ...this.state, jump };
   }
 
   setTouchLeft(active: boolean): void { this.state.left = active; }
   setTouchRight(active: boolean): void { this.state.right = active; }
-  setTouchJump(active: boolean): void { this.state.jump = active; }
+  setTouchJump(active: boolean): void {
+    if (active) this.pendingJump = true;
+    this.state.jump = active;
+  }
   setTouchFire(active: boolean): void { this.state.fire = active; this.state.run = active; }
   setTouchRun(active: boolean): void { this.state.run = active; }
   setTouchDown(active: boolean): void { this.state.down = active; }

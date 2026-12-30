@@ -1,6 +1,8 @@
 import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject} from '@angular/core';
 import {CONTACT_LINKS} from '../../config/profile-links';
 import {ScrollXpService} from '../../services/scroll-xp.service';
+import {AudioService} from '../../services/audio.service';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {PlayModeService} from '../../services/play-mode.service';
 import {CodeWorldComponent} from '../code-world/code-world.component';
 import {Subscription} from 'rxjs';
@@ -35,6 +37,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly email = CONTACT_LINKS.email;
   moreOpen = false;
   readonly playMode = inject(PlayModeService);
+  readonly audio = inject(AudioService);
+  readonly soundOn = toSignal(this.audio.enabled$, {requireSync: true});
   isScrolled = false;
   isMenuOpen = false;
   codeWorldOpen = false;

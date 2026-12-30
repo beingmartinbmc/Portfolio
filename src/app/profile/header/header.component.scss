@@ -60,6 +60,12 @@ button { border: 0; padding: 0; background: none; }
 .play-toggle, .mobile-menu-btn { display: grid; place-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .play-toggle:hover { background: var(--wash); }
 .play-toggle[aria-pressed=true] { background: #242444; color: var(--sun); }
+.sound-toggle { display: none; }
+/* Use the header whenever the mini-map and its speaker are hidden. */
+@media (max-width: 1110px), (max-height: 640px) {
+  .sound-toggle { display: grid; }
+  .nav-actions { gap: .35rem; }
+}
 .mobile-menu-btn { display: none; gap: 6px; }
 .mobile-menu-btn span { width: 22px; height: 2px; background: currentColor; }
 .mobile-menu-btn.active span:first-child { transform: translateY(4px) rotate(45deg); }
@@ -119,4 +125,7 @@ button { border: 0; padding: 0; background: none; }
 @media (max-width: 375px) {
   .site-nav, .nav-actions { gap: .25rem; }
   .talk { padding-inline: .65rem; gap: .45rem; }
+}
+@media (max-width: 355px) {
+  .talk svg { display: none; }
 }

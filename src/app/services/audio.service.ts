@@ -12,6 +12,7 @@ interface WebkitAudioWindow extends Window {
 export class AudioService {
   private readonly STORAGE_KEY = 'portfolio_sfx_enabled';
   private ctx: AudioContext | null = null;
+  private voiceEnabled = false;
   private readonly playMode = inject(PlayModeService);
 
   readonly enabled$ = new BehaviorSubject<boolean>(false);
@@ -26,30 +27,49 @@ export class AudioService {
     const next = !this.enabled$.value;
     this.enabled$.next(next);
     try { localStorage.setItem(this.STORAGE_KEY, String(next)); } catch { /* ignore */ }
-    if (next) {
-      this.ensureContext();
-      this.play('click');
-    }
+    if (next) this.play('click');
+    else this.releaseSessionIfIdle();
   }
 
   get enabled(): boolean {
     return this.enabled$.value;
   }
 
-  private ensureContext(): void {
-    if (!this.ctx) {
+  setVoiceEnabled(enabled: boolean): void {
+    this.voiceEnabled = enabled;
+    if (enabled) this.ensureContext();
+    else this.releaseSessionIfIdle();
+  }
+
+  /** Call during the tap, before a level or voice request can outlive user activation. */
+  ensureContext(): AudioContext | null {
+    if (!this.ctx || this.ctx.state === 'closed') {
       const Ctor = window.AudioContext || (window as WebkitAudioWindow).webkitAudioContext;
-      if (Ctor) this.ctx = new Ctor();
+      if (!Ctor) return null;
+      try { this.ctx = new Ctor(); } catch { return null; }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => { /* ignore */ });
+    this.setSessionType('playback');
+    if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+      this.ctx.resume().catch(() => { /* Retry on the next interaction. */ });
     }
+    return this.ctx;
+  }
+
+  private releaseSessionIfIdle(): void {
+    if (!this.enabled && !this.voiceEnabled && this.ctx) this.setSessionType('auto');
+  }
+
+  private setSessionType(type: 'auto' | 'playback'): void {
+    // On iPhone, explicitly requested audio should follow media volume.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    try {
+      if (session && session.type !== type) session.type = type;
+    } catch { /* Web Audio can still work without Audio Session support. */ }
   }
 
   play(name: SfxName): void {
     if (!this.enabled || !this.playMode.enabled()) return;
-    this.ensureContext();
-    if (!this.ctx) return;
+    if (!this.ensureContext()) return;
 
     switch (name) {
       case 'coin':
