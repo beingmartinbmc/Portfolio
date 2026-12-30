@@ -3,6 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ElementRef } from '@angular/core';
 
 import { AiQuizGameComponent } from './ai-quiz-game.component';
+import { MarioEngine } from './game/mario-engine';
 import { environment } from '../../../environments/environment';
 
 describe('AiQuizGameComponent', () => {
@@ -27,52 +28,42 @@ describe('AiQuizGameComponent', () => {
   it('should create with sensible defaults', () => {
     expect(component).toBeTruthy();
     expect(component.viewState).toBe('setup');
-    expect(component.selectedCategory).toBe('backend');
-    expect(component.selectedDifficulty).toBe('Medium');
-    expect(component.selectedLevelType).toBe('ground');
+    expect(component.stage.difficulty).toBe('Easy');
+    expect(component.stages.length).toBe(3);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.start-btn').textContent).toContain('Start run');
   });
 
-  it('selectLevelType updates the selection', () => {
-    component.selectLevelType('sky');
-    expect(component.selectedLevelType).toBe('sky');
-    component.selectLevelType('water');
-    expect(component.selectedLevelType).toBe('water');
-  });
-
-  it('getCategoryLabel returns the label for the selected category', () => {
-    component.selectedCategory = 'genai';
-    expect(component.getCategoryLabel()).toBe('Gen AI Systems');
-    component.selectedCategory = 'does-not-exist';
-    expect(component.getCategoryLabel()).toBe('World');
-  });
-
-  it('getLevelTypeLabel returns the label for the selected level type', () => {
-    component.selectedLevelType = 'water';
-    expect(component.getLevelTypeLabel()).toBe('Sea');
-    component.selectedLevelType = ('???' as any);
-    expect(component.getLevelTypeLabel()).toBe('Land');
-  });
-
-  it('getControlsHint changes with the level type', () => {
-    component.selectedLevelType = 'ground';
-    expect(component.getControlsHint()).toContain('jump');
-    component.selectedLevelType = 'water';
-    expect(component.getControlsHint()).toContain('swim');
-    component.selectedLevelType = 'sky';
-    expect(component.getControlsHint()).toContain('fly');
-  });
-
-  it('getResultMessage reflects win tiers and loss', () => {
-    component.won = true;
-    component.score = 1500;
-    expect(component.getResultMessage()).toContain('staff-level');
-    component.score = 700;
-    expect(component.getResultMessage()).toContain('Strong run');
-    component.score = 100;
-    expect(component.getResultMessage()).toContain('Level complete');
-    component.won = false;
-    expect(component.getResultMessage()).toContain('Game Over');
-  });
+  it('cancels a slow request on Play now and carries lives, coins and score forward', fakeAsync(() => {
+    spyOn(MarioEngine.prototype, 'start');
+    component.playMode.tips.set(8);
+    for (const [index, stage] of component.stages.entries()) {
+      component.startGame();
+      const request = httpMock.expectOne(environment.aiApiUrl);
+      const prompt = request.request.body.messages[1].content;
+      expect(prompt).toContain('"' + stage.difficulty + '" difficulty');
+      expect(prompt).toContain('"levelType": "ground"');
+      component.playNow();
+      expect(request.cancelled).toBeTrue();
+      tick(20);
+      const engine = component['engine']!;
+      expect(engine.player.lives).toBe(6 - index);
+      expect(engine.player.score).toBe(index * 250);
+      expect(engine.player.coins).toBe(index * 3);
+      engine.player.lives--;
+      engine.player.score += 250;
+      engine.player.coins += 3;
+      engine.enemiesStomped = 2;
+      component['finishStage'](true);
+    }
+    expect(component.finalStage).toBeTrue();
+    expect(component.enemiesStomped).toBe(6);
+    component.startGame();
+    expect(component.stageIndex).toBe(0);
+    expect(component.score).toBe(0);
+    httpMock.expectOne(environment.aiApiUrl).flush({});
+    tick(20);
+  }));
 
   it('restartGame returns to the setup view', () => {
     component.viewState = 'results';
@@ -190,25 +181,30 @@ describe('AiQuizGameComponent', () => {
     component.ngOnDestroy();
   }));
 
-  it('startGame uses AI-generated level when the response validates', fakeAsync(() => {
-    const canvas = document.createElement('canvas');
-    const container = document.createElement('div');
-    container.appendChild(canvas);
-    component.canvasRef = new ElementRef(canvas);
-
-    component.selectedDifficulty = 'Easy';
-    const promise = component.startGame();
-
+  it('loads a validated nested gateway payload with its own labels and rewards', fakeAsync(() => {
+    spyOn(MarioEngine.prototype, 'start');
+    component.startGame();
     const req = httpMock.expectOne(environment.aiApiUrl);
-    // Returning unparseable content forces the validator/parse path to reject
-    // and fall back, which still exercises generateAILevel end to end.
-    req.flush({ choices: [{ message: { content: 'garbage' } }] });
-
-    tick();
-    promise.then(() => {
-      expect(['playing', 'loading']).toContain(component.viewState);
-    });
-    tick(300);
-    component.ngOnDestroy();
+    const data = {
+      levelType: 'ground',
+      platforms: [
+        { x: 0, y: 12, width: 21, type: 'ground' },
+        { x: 23, y: 12, width: 41, type: 'ground' },
+        { x: 66, y: 12, width: 30, type: 'ground' },
+        ...[36, 77].map(x => ({x, y: 10, width: 2, type: 'pipe'})),
+        ...[10, 25, 43, 55].map(x => ({x, y: 9, width: 2, type: 'brick', label: 'RPC'}))
+      ],
+      questionBlocks: [6, 15, 30, 41, 46, 53, 59, 70].map(x => ({x, y: 8, keyword: 'AI test', reward: 'star'})),
+      coins: Array.from({length: 24}, (_, x) => ({x: x + 4, y: 7})),
+      enemies: [12, 29, 40, 46, 52, 70, 74, 83].map(x => ({x, y: 11, type: 'goomba', keyword: 'Bug ' + x})),
+      flagPole: {x: 92},
+    };
+    req.flush({data: {choices: [{message: {content: JSON.stringify(data)}}]}});
+    tick(20);
+    const level = component['engine']!.level;
+    expect(level.questionBlocks[0]!.keyword).toBe('AI test');
+    expect(level.questionBlocks[0]!.reward).toBe('star');
+    expect(level.enemies[0]!.x).toBe(12 * 32);
+    expect(level.flagPole.x).toBe(92 * 32);
   }));
 });

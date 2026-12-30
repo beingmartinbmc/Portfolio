@@ -127,6 +127,7 @@ export class Platform {
 }
 
 export class Enemy {
+  readonly spawnX: number;
   x: number;
   y: number;
   vx: number;
@@ -138,6 +139,7 @@ export class Enemy {
   keyword = '';
 
   constructor(x: number, y: number, type: EnemyType) {
+    this.spawnX = x;
     this.x = x;
     this.y = y;
     this.type = type;
@@ -310,6 +312,7 @@ export class Particle {
 }
 
 export interface Level {
+  checkpoint?: { x: number; lit: boolean };
   platforms: Platform[];
   enemies: Enemy[];
   coins: Coin[];

@@ -21,6 +21,30 @@
   font: 400 1.65rem/1 var(--arcade);
 }
 .player svg { filter: drop-shadow(0 0 6px #f03c6450); }
+.bonus-heart {
+  --face: #ffcf35;
+  --shade: #eb7622;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart-up .5s both;
+}
+.wallet {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sun);
+  letter-spacing: 0;
+  i {
+    width: 44px;
+    height: 32px;
+    background: url("../../../assets/images/lantern-run.png") -482px -16px;
+    animation: heart-up .52s steps(6);
+  }
+}
+@keyframes heart-up {
+  0% { scale: .6; }
+  45% { translate: 0 -9px; scale: 1.2; }
+  80% { translate: 0 1px; }
+}
 .hero-title {
   margin: .55rem 0 1.1rem -.025em;
   font: 400 min(9vw, 7.8rem)/.88 var(--arcade);
@@ -170,8 +194,7 @@
   .portrait-frame { padding: 7px; }
   .status { font-size: .84rem; padding: .45rem .9rem; }
   .hero-section { background-size: auto 100%; }
-  .player { justify-content: center; font-size: 1.35rem; }
-  .player svg { width: 62px; }
+  .player { justify-content: center; font-size: min(5.1vw, 1.35rem); gap: .45rem; flex-wrap: wrap; }
 }
 @media (max-width: 520px) {
   .metric-card { flex-direction: column; gap: .25rem; text-align: center; padding-inline: .5rem; }

@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 const STORAGE_KEY = 'portfolio_play_mode';
 
@@ -10,6 +10,8 @@ const STORAGE_KEY = 'portfolio_play_mode';
 @Injectable({ providedIn: 'root' })
 export class PlayModeService {
   readonly enabled = signal(readStored());
+  readonly tips = signal(0);
+  readonly bonusLives = computed(() => Math.min(3, this.tips()));
 
   constructor() {
     applyClass(this.enabled());
@@ -21,6 +23,7 @@ export class PlayModeService {
 
   set(on: boolean): void {
     this.enabled.set(on);
+    if (!on) this.tips.set(0);
     applyClass(on);
     try { localStorage.setItem(STORAGE_KEY, String(on)); } catch { /* storage blocked: session-only */ }
   }

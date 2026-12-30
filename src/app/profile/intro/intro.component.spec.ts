@@ -20,7 +20,7 @@ describe('IntroComponent', () => {
       imports: [IntroComponent],
       providers: [
         { provide: AchievementsService, useValue: achievements },
-        { provide: PlayModeService, useValue: { enabled: () => true } },
+        PlayModeService,
       ],
     }).compileComponents();
   }));
@@ -28,6 +28,7 @@ describe('IntroComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(IntroComponent);
     component = fixture.componentInstance;
+    component.playMode.set(true);
     fixture.detectChanges();
     fixture.detectChanges();
   });
@@ -56,6 +57,7 @@ describe('IntroComponent', () => {
     tip!.click();
     fixture.detectChanges();
     expect(portrait.textContent).toContain('Pixel tips $2');
+    expect(fixture.nativeElement.querySelectorAll('.bonus-heart').length).toBe(2);
     aarti!.click();
     fixture.detectChanges();
     expect(portrait.querySelector('.thali')).not.toBeNull();
@@ -63,6 +65,7 @@ describe('IntroComponent', () => {
     fixture.detectChanges();
     expect(portrait.querySelector('.thali')).toBeNull();
     expect(portrait.querySelectorAll('.duckling').length).toBe(5);
+    expect(component.playMode.tips()).toBe(2);
     tick(2800);
     fixture.detectChanges();
     expect(portrait.querySelectorAll('.scene').length).toBe(1);

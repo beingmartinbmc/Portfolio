@@ -263,6 +263,25 @@ describe('MarioEngine', () => {
     });
   });
 
+  it('lights the checkpoint and respawns safely there after a fall', () => {
+    const level = generateProceduralLevel({ difficulty: 'Medium' });
+    level.enemies = [new Enemy(level.width / 2, 11 * TILE, 'goomba')];
+    engine.loadLevel(level);
+    engine['state'] = 'running';
+    const checkpoint = level.checkpoint!;
+    expect(checkpoint.x).toBeGreaterThan(level.width / 2);
+    expect(checkpoint.lit).toBeFalse();
+    engine.player.x = checkpoint.x;
+    engine['tick']();
+    expect(checkpoint.lit).toBeTrue();
+    engine.player.x += 400;
+    engine.player.y = level.height + 120;
+    engine['tick']();
+    expect(engine.player.x).toBe(checkpoint.x);
+    expect(engine.player.lives).toBe(2);
+    expect(engine.player.invincibleTimer).toBeGreaterThan(0);
+  });
+
   describe('tick & particle lifecycle', () => {
     it('advances frames and culls dead particles on tick', () => {
       const level = generateProceduralLevel({ difficulty: 'Easy', category: 'backend', levelType: 'ground' });

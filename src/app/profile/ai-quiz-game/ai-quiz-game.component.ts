@@ -1,5 +1,4 @@
-import { Component, OnDestroy, ViewChild, ElementRef, NgZone, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, ViewChild, ElementRef, HostListener, inject, NgZone, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom, Subject, takeUntil, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -10,8 +9,9 @@ import {
   generateProceduralLevel, parseLevelFromAI, buildLevelFromData,
   getLevelGenerationPrompt, validateAILevelData, LevelConfig
 } from './game/mario-level-generator';
-import { Level, LevelType } from './game/mario-entities';
-import { QUIZ_CATEGORIES, QUIZ_DIFFICULTIES, QUIZ_LEVEL_TYPES } from './ai-quiz-game.data';
+import { Level } from './game/mario-entities';
+import {PlayModeService} from '../../services/play-mode.service';
+import { STAGES } from './ai-quiz-game.data';
 import { AchievementsService } from '../../services/achievements.service';
 import { AudioService } from '../../services/audio.service';
 
@@ -31,17 +31,23 @@ interface WebkitFullscreenDocument extends Document {
   templateUrl: './ai-quiz-game.component.html',
   styleUrls: ['./ai-quiz-game.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule]
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AiQuizGameComponent implements OnDestroy {
   @ViewChild('gameCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('gameWrapper') wrapperRef!: ElementRef<HTMLElement>;
 
   viewState: ViewState = 'setup';
-  selectedCategory = 'backend';
-  selectedDifficulty = 'Medium';
-  selectedLevelType: LevelType = 'ground';
+  readonly playMode = inject(PlayModeService);
+  readonly stages = STAGES;
+  stageIndex = 0;
+  paused = false;
+  private readonly skipGeneration = new Subject<void>();
+  private inView = true;
+  private previousStomps = 0;
+
+  get stage() { return this.stages[this.stageIndex]!; }
+  get finalStage(): boolean { return this.stageIndex === this.stages.length - 1; }
 
   score = 0;
   coins = 0;
@@ -61,13 +67,6 @@ export class AiQuizGameComponent implements OnDestroy {
   private canvasResize: (() => void) | null = null;
   private readonly destroy$ = new Subject<void>();
   private destroyed = false;
-
-  categories = QUIZ_CATEGORIES;
-
-  difficulties = QUIZ_DIFFICULTIES;
-
-  // The three play modes: each is a full Mario platformer with its own movement style.
-  levelTypes = QUIZ_LEVEL_TYPES;
 
   constructor(
     private http: HttpClient,
@@ -98,44 +97,35 @@ export class AiQuizGameComponent implements OnDestroy {
   }
 
   async startGame(): Promise<void> {
-    this.stopActiveGame();
-    this.viewState = 'loading';
-    this.score = 0;
-    this.coins = 0;
-    this.lives = 3;
+    if (this.viewState === 'loading' || this.viewState === 'playing') return;
+    if (this.won && !this.finalStage) {
+      this.stageIndex++;
+    } else {
+      this.stageIndex = 0;
+      this.score = 0;
+      this.coins = 0;
+      this.lives = 3 + this.playMode.bonusLives();
+      this.enemiesStomped = 0;
+    }
+    this.previousStomps = this.enemiesStomped;
     this.won = false;
-    this.enemiesStomped = 0;
+    this.viewState = 'loading';
     this.cdr.markForCheck();
 
-    const config: LevelConfig = {
-      difficulty: this.selectedDifficulty,
-      category: this.selectedCategory,
-      levelType: this.selectedLevelType,
-    };
-
-    let level;
-    try {
-      const [levelResult] = await Promise.allSettled([this.generateAILevel(config)]);
-      if (levelResult.status === 'fulfilled' && levelResult.value) {
-        level = levelResult.value;
-      } else {
-        level = generateProceduralLevel(config);
-      }
-    } catch {
-      level = generateProceduralLevel(config);
-    }
-
-    if (this.destroyed) {
-      return;
-    }
-
+    const { difficulty, category } = this.stage;
+    const config: LevelConfig = { difficulty, category, levelType: 'ground' };
+    const generated = await this.generateAILevel(config);
+    if (this.destroyed) return;
+    const level = generated ?? generateProceduralLevel(config);
     this.viewState = 'playing';
     this.cdr.detectChanges();
     // A phone-sized inline canvas is too small to play on, so touch devices start expanded.
     if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) this.setExpanded(true);
 
     this.zone.runOutsideAngular(() => {
-      requestAnimationFrame(() => this.initGame(level));
+      requestAnimationFrame(() => {
+        if (!this.destroyed && this.viewState === 'playing') this.initGame(level);
+      });
     });
   }
 
@@ -144,8 +134,8 @@ export class AiQuizGameComponent implements OnDestroy {
     const container = canvas.parentElement!;
 
     this.engine = new MarioEngine(canvas, {
-      onDeath: () => this.zone.run(() => this.handleDeath()),
-      onWin: () => this.zone.run(() => this.handleWin()),
+      onDeath: () => this.zone.run(() => this.finishStage(false)),
+      onWin: () => this.zone.run(() => this.finishStage(true)),
       onScoreChange: (s, c, l) => this.zone.run(() => {
         this.score = s;
         this.coins = c;
@@ -159,8 +149,6 @@ export class AiQuizGameComponent implements OnDestroy {
       const h = this.isFullscreen
         ? container.clientHeight
         : Math.round(Math.min(w * 0.5625, 480));
-      canvas.width = w;
-      canvas.height = h;
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       this.engine?.resize(w, h);
@@ -171,12 +159,15 @@ export class AiQuizGameComponent implements OnDestroy {
     this.resizeObserver.observe(container);
     this.canvasResize = resize;
 
-    this.engine.loadLevel(level);
-    setTimeout(() => this.engine?.start(), 200);
+    this.engine.loadLevel(level, this.stageIndex);
+    Object.assign(this.engine.player, { score: this.score, coins: this.coins, lives: this.lives });
+    this.engine.start();
+    canvas.focus({ preventScroll: true });
+    if (this.paused) this.engine.pause();
 
-    // Pause (and hand the keyboard back to the page) while the game is scrolled out of view.
     this.visibilityObserver = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) this.engine?.resume();
+      this.inView = !!entry?.isIntersecting;
+      if (this.inView && !this.paused) this.engine?.resume();
       else this.engine?.pause();
     }, { threshold: 0.2 });
     this.visibilityObserver.observe(container);
@@ -188,20 +179,37 @@ export class AiQuizGameComponent implements OnDestroy {
     }
   }
 
-  private handleDeath(): void {
-    this.won = false;
-    this.enemiesStomped = this.engine?.enemiesStomped ?? 0;
-    this.achievementsService.trackGameScore(this.score);
-    this.viewState = 'results';
-    this.stopActiveGame();
-    this.cdr.markForCheck();
+  playNow(): void {
+    this.skipGeneration.next();
   }
 
-  private handleWin(): void {
-    this.won = true;
-    this.score = this.engine?.player.score ?? this.score;
-    this.enemiesStomped = this.engine?.enemiesStomped ?? 0;
-    this.achievementsService.trackGameScore(this.score);
+  @HostListener('window:blur')
+  pauseOnBlur(): void {
+    if (!this.paused) this.togglePause();
+  }
+
+  @HostListener('window:keydown.escape', ['$event'])
+  togglePause(event?: Event): void {
+    if (this.viewState !== 'playing' || !this.inView || (event instanceof KeyboardEvent && event.repeat)) return;
+    this.paused = !this.paused;
+    if (this.paused) {
+      this.engine?.pause();
+      this.padRelease();
+    } else {
+      this.engine?.resume();
+      this.canvasRef.nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  private finishStage(won: boolean): void {
+    if (!this.engine) return;
+    this.won = won;
+    const { score, coins, lives } = this.engine.player;
+    this.score = score;
+    this.coins = coins;
+    this.lives = lives;
+    this.enemiesStomped = this.previousStomps + this.engine.enemiesStomped;
+    if (!won || this.finalStage) this.achievementsService.trackGameScore(score);
     this.viewState = 'results';
     this.stopActiveGame();
     this.cdr.markForCheck();
@@ -209,6 +217,8 @@ export class AiQuizGameComponent implements OnDestroy {
 
   restartGame(): void {
     this.stopActiveGame();
+    this.stageIndex = 0;
+    this.won = false;
     this.viewState = 'setup';
     this.cdr.markForCheck();
   }
@@ -241,10 +251,6 @@ export class AiQuizGameComponent implements OnDestroy {
     this.padDir = dir;
     this.touchLeft(dir === -1);
     this.touchRight(dir === 1);
-  }
-
-  selectLevelType(type: LevelType): void {
-    this.selectedLevelType = type;
   }
 
   async toggleFullscreen(): Promise<void> {
@@ -291,7 +297,7 @@ export class AiQuizGameComponent implements OnDestroy {
   }
 
   private async generateAILevel(config: LevelConfig): Promise<Level | null> {
-    const prompt = getLevelGenerationPrompt(this.selectedCategory, this.selectedDifficulty, this.selectedLevelType);
+    const prompt = getLevelGenerationPrompt(this.stage.category, config.difficulty, config.levelType);
     try {
       const response = await firstValueFrom(this.http.post(
         environment.aiApiUrl,
@@ -304,6 +310,7 @@ export class AiQuizGameComponent implements OnDestroy {
         // A complete level is ~1,200 tokens and about 15s. 1,000 tokens comes back
         // truncated, and gpt-5-nano can spend that whole cap on hidden reasoning.
         timeout({ first: 25_000 }),
+        takeUntil(this.skipGeneration),
         takeUntil(this.destroy$),
       ));
 
@@ -318,8 +325,8 @@ export class AiQuizGameComponent implements OnDestroy {
           console.warn('AI level rejected by validator:', validation.issues);
         }
       }
-    } catch (e) {
-      console.error('AI level generation failed:', e);
+    } catch {
+      // Cancellation, a timeout or an offline gateway all use the local course.
     }
     return null;
   }
@@ -346,6 +353,8 @@ export class AiQuizGameComponent implements OnDestroy {
   private stopActiveGame(): void {
     this.engine?.stop();
     this.engine = null;
+    this.inView = true;
+    this.paused = false;
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.visibilityObserver?.disconnect();
@@ -365,30 +374,4 @@ export class AiQuizGameComponent implements OnDestroy {
     document.documentElement.classList.remove('mario-immersive');
   }
 
-  getCategoryLabel(): string {
-    return this.categories.find(c => c.value === this.selectedCategory)?.label || 'World';
-  }
-
-  getLevelTypeLabel(): string {
-    return this.levelTypes.find(t => t.value === this.selectedLevelType)?.label || 'Land';
-  }
-
-  getControlsHint(): string {
-    if (this.selectedLevelType === 'water') {
-      return 'Arrow keys / WASD to move · Space / Up to swim stroke · X / Z / Shift to throw fireballs (fire mode)';
-    }
-    if (this.selectedLevelType === 'sky') {
-      return 'Arrow keys / WASD to move · hold Space / Up to fly higher · Down to dive · X / Z / Shift to throw fireballs (fire mode)';
-    }
-    return 'Arrow keys / WASD to move · Space / Up to jump · X / Z / Shift to throw fireballs (fire mode)';
-  }
-
-  getResultMessage(): string {
-    if (this.won) {
-      if (this.score >= 1000) return 'Perfect run. That looked like staff-level platforming.';
-      if (this.score >= 500) return 'Strong run! You cleared the course with style.';
-      return 'Level complete! Nice platforming.';
-    }
-    return 'Game Over. Every run teaches something — hit restart and try again.';
-  }
 }
